@@ -141,7 +141,10 @@ module.exports = async (req, res) => {
   // not ours (or LINE's "verify" ping with no events): hand the untouched body to the old webhook
   if (!mineToHandle.length) {
     const forward = process.env.LINE_FORWARD_WEBHOOK_URL;
-    if (forward && events.length) {
+    // set to this very endpoint by mistake, it would forward to itself forever
+    const toSelf = (() => { try { return !!forward && /^\/api\/line-webhook\/?$/.test(new URL(forward).pathname); } catch { return true; } })(); // unparseable counts as unusable
+    if (toSelf) console.error("line-webhook: LINE_FORWARD_WEBHOOK_URL points at this webhook itself; not forwarding. Set it to the OA's previous webhook URL, or remove it.");
+    if (forward && !toSelf && events.length) {
       try {
         const r = await fetch(forward, { method: "POST", headers: { "content-type": "application/json", "x-line-signature": req.headers["x-line-signature"] }, body: raw });
         if (!r.ok) console.error("forward:", r.status);
