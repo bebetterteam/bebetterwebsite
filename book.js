@@ -243,7 +243,7 @@ function book() {
     } catch { r = null; }
     sendBtn.disabled = false; sendBtn.classList.remove("is-busy"); sendLbl.textContent = tr("confirm booking");
 
-    if (r && r.ok) return booked(w, payload.email);
+    if (r && r.ok) return booked(w, payload.email, body.code);
     if (r && r.status === 409) { busy.push([w.start.getTime(), w.end.getTime()]); return backToPick(tr("Someone just booked that time. Please pick another one.")); }
     if (r && r.status === 400 && body.error === "email") return fail(tr("Please check your email address."));
     if (r && r.status === 400 && body.error === "slot") return backToPick(tr("That time can't be booked any more. Please pick another one."));
@@ -255,12 +255,17 @@ function book() {
     const g = (dt) => dt.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${g(w.start)}/${g(w.end)}&details=${encodeURIComponent(details)}`;
   }
-  function booked(w, email) {
+  function booked(w, email, code) {
     busy.push([w.start.getTime(), w.end.getTime()]);
     $(".bk-done .bk-done-when").innerHTML = `<b>${w.date}</b><span>${w.time} · ${tr("Bangkok time")}</span>`;
     $(".bk-done-email").textContent = email;
     $(".bk-cal").href = calLink(w, tr("Bebetter · 15-minute call"), tr("We'll email you the Google Meet link."));
-    $(".bk-line").href = lineLink(`${tr("Hi Bebetter! I've booked a call on")} ${w.date} ${w.time} ${tr("(Bangkok time)")} · ${v("#bk-name")}`);
+    // the code is what links this booking to the visitor's LINE account (see /api/line-webhook)
+    $(".bk-code").hidden = !code;
+    $(".bk-code-val").textContent = code || "";
+    $(".bk-line").href = lineLink(code
+      ? `${tr("My booking code")} ${code}`
+      : `${tr("Hi Bebetter! I've booked a call on")} ${w.date} ${w.time} ${tr("(Bangkok time)")} · ${v("#bk-name")}`);
     show("done");
     if (!reduce) gsap.from(".bk-done .stk", { scale: 0, rotation: -120, duration: 0.8, ease: "back.out(2.4)", delay: 0.1 });
   }

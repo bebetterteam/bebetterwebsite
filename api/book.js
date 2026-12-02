@@ -15,6 +15,10 @@ const TOPICS = { web: "เว็บ", line: "LINE OA", content: "คอนเท
 const LIMITS = { perEmail: 2, perVisitor: 3, total: 60 }; // upcoming bookings
 const TAG = { privateExtendedProperty: "bebetterBooking=1" };
 
+// Booking code the visitor sends to our LINE OA to get their card. No 0/O/1/I/L: easy to read and type.
+const CODE_ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const newCode = () => "BB-" + Array.from(crypto.randomBytes(6), (b) => CODE_ABC[b % CODE_ABC.length]).join("");
+
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 const cleanNote = (v) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, 1000);
 const visitorOf = (req) => crypto.createHash("sha256").update(String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim()).digest("hex").slice(0, 16);
@@ -75,8 +79,10 @@ module.exports = async (req, res) => {
     if (busy.some(([a, z]) => start < z && end > a)) return res.status(409).json({ error: "taken" });
 
     const when = new Date(start + BKK);
+    const code = newCode();
     const desc = [
       "จองผ่านหน้าเว็บ bebetter-th.com/book.html",
+      `รหัสนัด: ${code}`,
       "",
       `ชื่อ: ${name}`,
       `อีเมล: ${email}`,
@@ -95,7 +101,7 @@ module.exports = async (req, res) => {
         start: { dateTime: new Date(start).toISOString(), timeZone: "Asia/Bangkok" },
         end: { dateTime: new Date(end).toISOString(), timeZone: "Asia/Bangkok" },
         colorId: "5",
-        extendedProperties: { private: { bebetterBooking: "1", email, visitor } },
+        extendedProperties: { private: { bebetterBooking: "1", email, visitor, code, ...(topic ? { topic } : {}) } },
       },
     });
 
@@ -111,7 +117,7 @@ module.exports = async (req, res) => {
       }
     }
     console.log("booked", when.toISOString().slice(0, 16), topic || "-");
-    return res.status(200).json({ ok: true, start, end });
+    return res.status(200).json({ ok: true, start, end, code });
   } catch (err) {
     console.error("book:", err.message);
     return res.status(502).json({ error: "calendar unavailable" });

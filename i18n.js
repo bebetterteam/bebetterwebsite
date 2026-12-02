@@ -297,6 +297,10 @@ const TH = {
   "open": "เปิด",
 
   // booking page
+  "your booking code": "รหัสนัดของคุณ",
+  "Send it to our LINE to get your booking card there. On a computer? Just type it into our LINE chat on your phone.": "ส่งรหัสนี้ใน LINE ของเรา แล้วรับบัตรนัดในแชต ถ้าจองบนคอม พิมพ์รหัสนี้ในแชต LINE บนมือถือได้เลย",
+  "get my card on LINE": "รับบัตรนัดใน LINE",
+  "My booking code": "รหัสนัดของฉัน",
   "Confirm. The time is yours right away": "กดยืนยัน ได้เวลานั้นทันที",
   "We email you the Google Meet link": "เราส่งลิงก์ Google Meet ทางอีเมล",
   "booked": "จองแล้ว",
