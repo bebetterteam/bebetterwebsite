@@ -301,6 +301,7 @@ const TH = {
   "open": "เปิด",
 
   // booking page
+  "Your brand's content creator team: posts, short videos and ads.": "ทีม content creator ของแบรนด์คุณ ทั้งโพสต์ คลิปสั้น และแอด",
   "see details & FAQ": "ดูรายละเอียดและคำถามที่พบบ่อย",
   "your booking code": "รหัสนัดของคุณ",
   "Send it to our LINE to get your booking card there. On a computer? Just type it into our LINE chat on your phone.": "ส่งรหัสนี้ใน LINE ของเรา แล้วรับบัตรนัดในแชต ถ้าจองบนคอม พิมพ์รหัสนี้ในแชต LINE บนมือถือได้เลย",
