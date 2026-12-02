@@ -52,20 +52,46 @@ function headerTheme() {
 }
 
 /* ── Custom cursor label ───────────────────────────────── */
-// Bound after the page has rendered, so cards built in JS get it too.
+// The label says what happens on click, worked out from where the link goes.
+// A data-cursor value other than "click" still wins when a link needs its own word.
+function cursorLabel(el) {
+  if (el.classList.contains("dstk")) return "drag";
+  const own = el.dataset.cursor;
+  if (own && own !== "click") return own;
+  const href = el.getAttribute("href") || "";
+  if (/line\.me\//.test(href)) return "chat";
+  if (href.startsWith("mailto:")) return "email";
+  if (/(^|\/)book\.html/.test(href)) return "book";
+  if (/(^|\/)(post|news)\.html/.test(href)) return "read";
+  if (/^https?:\/\//.test(href)) return "visit";
+  if (href === "#contact") return "contact";
+  return "open";
+}
+// One delegated listener: it re-checks on every move, so the label can't get stuck
+// on a sticker or a step that vanished under the pointer, and JS-built cards work too.
 function cursor() {
   if (!finePointer) return;
   const cur = $(".cursor");
   const cx = gsap.quickTo(cur, "x", { duration: 0.35, ease: "power3" });
   const cy = gsap.quickTo(cur, "y", { duration: 0.35, ease: "power3" });
-  addEventListener("pointermove", (e) => { cx(e.clientX); cy(e.clientY); });
-  $$("[data-cursor], .dstk").forEach((el) => {
-    el.addEventListener("pointerenter", () => {
-      cur.textContent = tr(el.dataset.cursor || "drag");
-      gsap.to(cur, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" });
-    });
-    el.addEventListener("pointerleave", () => gsap.to(cur, { scale: 0, opacity: 0, duration: 0.2 }));
-  });
+  let shown = null;
+  const show = (el) => {
+    if (el === shown) return;
+    shown = el;
+    if (el) {
+      cur.textContent = tr(cursorLabel(el));
+      gsap.to(cur, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)", overwrite: true });
+    } else {
+      gsap.to(cur, { scale: 0, opacity: 0, duration: 0.2, overwrite: true });
+    }
+  };
+  addEventListener("pointermove", (e) => {
+    cx(e.clientX); cy(e.clientY);
+    const el = e.target.closest?.("[data-cursor], .dstk");
+    show(el && el.isConnected && !el.closest("[hidden]") ? el : null);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => show(null));
+  addEventListener("scroll", () => shown && !shown.matches(":hover") && show(null), { passive: true });
 }
 
 /* ── Nav: logo draws itself, hides on the way down ─────── */

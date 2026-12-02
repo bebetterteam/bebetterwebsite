@@ -270,6 +270,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pane-cta:hover svg { transform: rotate(-14deg) scale(1.1); }
 .p-content .pane-cta:hover { color: var(--lime); }
 .pane-note { font-size: 15px; font-weight: 500; color: var(--muted); }
+.pane-book { font-size: 16px; font-weight: 700; border-bottom: 2px solid currentColor; padding-bottom: 1px; transition: opacity .3s; }
+.pane-book:hover { opacity: .7; }
+.pane-foot .pane-note { flex-basis: 100%; }
+.pr-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-weight: 700; font-size: 16px; border-bottom: 2px solid var(--black); padding-bottom: 1px; }
+.pr-link i { font-style: normal; transition: transform .35s var(--ease); }
+.pr-link:hover i { transform: translateX(4px); }
+.qa-link { font-weight: 700; border-bottom: 2px solid currentColor; white-space: nowrap; }
 .pane-art { position: relative; margin: 0; }
 .pane-art img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 20px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,.28); }
 .p-line .pane-art img, .p-pr .pane-art img { transform: rotate(-3deg); }
@@ -432,6 +439,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .offer li { grid-template-columns: 1fr; gap: 8px; }
   .o-price { justify-self: start; text-align: left; }
   .pane-cta { width: 100%; justify-content: center; }
+  .pane-book { margin: 2px auto 0; }
   .tools { grid-template-columns: 1fr; }
   .tools-head .snap, .tools-head .arrow { display: none; }
   .cols { justify-content: center; height: 520px; }

@@ -285,12 +285,12 @@ const POSTS = [
     slug: "how-we-work",
     th: {
       label: "บันทึกจากทีม",
-      title: "ทำงานกับเรามีขั้นตอนยังไง ตั้งแต่คุยทาง Zoom จนถึงดูแลระบบ",
+      title: "ทำงานกับเรามีขั้นตอนยังไง ตั้งแต่คุยทาง Google Meet จนถึงดูแลระบบ",
       excerpt: "4 ขั้นตอน ได้ใบเสนอราคาภายใน 3 วัน และไม่มีเซอร์ไพรส์เรื่องเวลาหรือค่าใช้จ่าย",
       link: "เริ่มโปรเจกต์",
       html: `<p>Bebetter คือดิจิทัลเอเจนซีในกรุงเทพฯ เริ่มต้นในปี 2026 ด้วยความคิดเดียว: งานดิจิทัลดีๆ ไม่ควรแพงเกินเอื้อม นี่คือหน้าตาของการทำงานกับเรา</p>
 <h2>4 ขั้นตอน</h2>
-<ol><li><strong>คุยทาง Zoom</strong> คุณเล่าเคสให้ฟัง เราถามถึงปัญหา</li><li><strong>วิธีแก้และ mock-up</strong> เรากลับมาพร้อมข้อเสนอที่คุณเห็นภาพได้ ไม่ใช่แค่อ่าน</li><li><strong>ระยะเวลาและค่าใช้จ่าย</strong> ตกลงกันทั้งสองเรื่องก่อนเริ่มสร้าง ไม่มีเซอร์ไพรส์</li><li><strong>ส่งมอบ แล้วดูแลต่อ</strong> เราส่งงาน แล้วอยู่ดูแลให้ระบบทำงานต่อไป</li></ol>
+<ol><li><strong>คุยทาง Google Meet</strong> คุณเล่าเคสให้ฟัง เราถามถึงปัญหา</li><li><strong>วิธีแก้และ mock-up</strong> เรากลับมาพร้อมข้อเสนอที่คุณเห็นภาพได้ ไม่ใช่แค่อ่าน</li><li><strong>ระยะเวลาและค่าใช้จ่าย</strong> ตกลงกันทั้งสองเรื่องก่อนเริ่มสร้าง ไม่มีเซอร์ไพรส์</li><li><strong>ส่งมอบ แล้วดูแลต่อ</strong> เราส่งงาน แล้วอยู่ดูแลให้ระบบทำงานต่อไป</li></ol>
 <p>ใบเสนอราคาจะกลับไปถึงคุณภายใน 3 วันหลังคุยกัน</p>
 <blockquote><p>เราฟังก่อน แล้วค่อยออกแบบวิธีแก้ให้เข้ากับวิธีทำงานจริงของคุณ</p></blockquote>
 <h2>ใครเป็นคนทำ</h2>
@@ -301,14 +301,14 @@ const POSTS = [
     kind: "studio",
     label: "studio notes",
     date: null,
-    title: "How a project with us goes, from Zoom call to maintenance",
+    title: "How a project with us goes, from Google Meet call to maintenance",
     excerpt: "Four steps, a quote within three days, and no surprises on timeline or cost.",
     cover: { img: "assets/projects/howwework-poster.jpg", bg: "#f8f5ec" },
     tint: "#ffe08a",
     link: { href: "index.html#contact", label: "Start a project" },
     html: `<p>Bebetter is a digital agency in Bangkok, started in 2026 with one idea: good digital work shouldn't cost a fortune. Here is what working with us looks like.</p>
 <h2>Four steps</h2>
-<ol><li><strong>Zoom call.</strong> You show us the case, we ask about the problem.</li><li><strong>Solution and mock-up.</strong> We come back with a proposal you can see, not just read.</li><li><strong>Timeline and cost.</strong> We agree on both before anything gets built. No surprises.</li><li><strong>Delivery, then maintenance.</strong> We ship, then stay on to keep it running.</li></ol>
+<ol><li><strong>Google Meet call.</strong> You show us the case, we ask about the problem.</li><li><strong>Solution and mock-up.</strong> We come back with a proposal you can see, not just read.</li><li><strong>Timeline and cost.</strong> We agree on both before anything gets built. No surprises.</li><li><strong>Delivery, then maintenance.</strong> We ship, then stay on to keep it running.</li></ol>
 <p>A quote comes back within 3 days of the call.</p>
 <blockquote><p>We listen first, then shape the solution around how you actually work.</p></blockquote>
 <h2>Who does the work</h2>

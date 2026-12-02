@@ -93,7 +93,7 @@ function postPage() {
   main.style.setProperty("--tint", p.tint);
   const stickers = ["#heart", "#spark", "#smiley", "#bolt"];
   $(".art-head").innerHTML = `
-    <a class="back" href="news.html" data-cursor="click">${tr("← all news")}</a>
+    <a class="back" href="news.html" data-cursor="back">${tr("← all news")}</a>
     ${metaHTML(p)}
     <h1 class="heavy">${esc(p.title)}</h1>
     <p class="lede">${esc(p.excerpt)}</p>`;
