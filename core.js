@@ -98,7 +98,7 @@ function cursor() {
 function navIntro() {
   const strokes = $$(".hdr-logo .mark path"), dot = $(".hdr-logo .mark circle"), letters = $$(".hdr-logo .word span");
   return gsap.timeline()
-    .from([".hdr-work", ".hdr-news", ".hdr-talk"], { y: -50, opacity: 0, duration: 0.9, stagger: 0.1, ease: "expo.out" }, 0)
+    .from([".hdr-work", ".hdr-news", ".hdr-book", ".hdr-talk"], { y: -50, opacity: 0, duration: 0.9, stagger: 0.1, ease: "expo.out" }, 0)
     .from(strokes, { drawSVG: 0, duration: 0.9, stagger: 0.25, ease: "power2.inOut" }, 0)
     .from(dot, { scale: 0, transformOrigin: "50% 50%", duration: 0.6, ease: "back.out(3)" }, 0.9)
     .from(letters, { yPercent: 110, duration: 0.7, stagger: 0.035, ease: "expo.out" }, 0.4);
