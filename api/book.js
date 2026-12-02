@@ -66,9 +66,9 @@ module.exports = async (req, res) => {
 
   try {
     // limits, using the calendar itself as the record of who booked what
-    const upcoming = (await google(`calendars/${encodeURIComponent(cfg.write)}/events`, {
+    const upcoming = ((await google(`calendars/${encodeURIComponent(cfg.write)}/events`, {
       query: { ...TAG, timeMin: new Date().toISOString(), singleEvents: "true", maxResults: "250" },
-    })).items || [];
+    })).items || []).filter((e) => e.extendedProperties?.private?.cancelled !== "1"); // cancelled ones don't count
     const mine = (k, v) => upcoming.filter((e) => e.extendedProperties?.private?.[k] === v).length;
     if (upcoming.length >= LIMITS.total || mine("email", email) >= LIMITS.perEmail || mine("visitor", visitor) >= LIMITS.perVisitor) {
       return res.status(429).json({ error: "too many" });
@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
     // two people can pass the free check in the same instant: the earliest booking keeps the slot
     const clash = ((await google(`calendars/${encodeURIComponent(cfg.write)}/events`, {
       query: { ...TAG, timeMin: new Date(start).toISOString(), timeMax: new Date(end).toISOString(), singleEvents: "true" },
-    })).items || []).filter((e) => e.status !== "cancelled");
+    })).items || []).filter((e) => e.status !== "cancelled" && e.extendedProperties?.private?.cancelled !== "1");
     if (clash.length > 1) {
       clash.sort((x, y) => Date.parse(x.created) - Date.parse(y.created) || x.id.localeCompare(y.id));
       if (clash[0].id !== event.id) {

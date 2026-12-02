@@ -65,6 +65,9 @@ function card(ev) {
     meet && confirmed ? { type: "button", style: "primary", color: "#4360ff", height: "sm", action: { type: "uri", label: "เข้าร่วม Google Meet", uri: meet } } : null,
     { type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "เพิ่มลงปฏิทิน", uri: addToCalendar } },
     { type: "button", style: "link", height: "sm", color: "#1a1a1a", action: { type: "uri", label: "อยากเลื่อนนัด", uri: `${SITE}/book.html` } },
+    start.getTime() > Date.now()
+      ? { type: "button", style: "link", height: "sm", color: "#c2410c", action: { type: "postback", label: "ยกเลิกนัด", data: `cancel:${ev.id}`, displayText: "ยกเลิกนัด" } }
+      : null,
   ].filter(Boolean);
   const bubble = {
     type: "bubble", size: "mega",
@@ -94,6 +97,51 @@ const flex = (bubbles, alt) => ({ type: "flex", altText: alt, contents: bubbles.
 
 /* ── handlers ─────────────────────────────────────────── */
 const eventsPath = () => `calendars/${encodeURIComponent(env().write)}/events`;
+const isCancelled = (e) => e.status === "cancelled" || e.extendedProperties?.private?.cancelled === "1";
+const whenText = (e) => {
+  const s = new Date(Date.parse(e.start.dateTime) + BKK);
+  return `${TH_DAY[s.getUTCDay()]} ${s.getUTCDate()} ${TH_MONTH[s.getUTCMonth()]} ${hm(s)} น.`;
+};
+
+/* Cancelling, from the card's button. Checked twice (ask, then do): the event must be this
+   LINE user's, still ahead, and not already cancelled. It isn't deleted: it's renamed
+   "❌ ลูกค้ายกเลิก · …" and marked free, so the slot opens up and the team keeps the record. */
+async function ownBooking(ev, id) {
+  if (!/^[a-zA-Z0-9_-]{5,1024}$/.test(id || "")) return { why: "ไม่พบนัดนี้แล้วครับ" };
+  let booking;
+  try { booking = await google(`${eventsPath()}/${encodeURIComponent(id)}`); } catch { return { why: "ไม่พบนัดนี้แล้วครับ" }; }
+  const p = booking?.extendedProperties?.private || {};
+  if (!booking || p.bebetterBooking !== "1" || p.lineUser !== ev.source?.userId) return { why: "ยกเลิกได้เฉพาะนัดของบัญชี LINE นี้ครับ ถ้ามีปัญหา ทักแอดมินในแชตนี้ได้เลย" };
+  if (isCancelled(booking)) return { why: "นัดนี้ยกเลิกไปแล้วครับ" };
+  if (Date.parse(booking.start.dateTime) <= Date.now()) return { why: "นัดนี้เริ่มไปแล้ว ยกเลิกผ่าน LINE ไม่ได้ ทักแอดมินในแชตนี้ได้เลยครับ" };
+  return { booking };
+}
+
+async function handleCancelAsk(ev, id) {
+  const { booking, why } = await ownBooking(ev, id);
+  if (!booking) return reply(ev.replyToken, [text(why)]);
+  return reply(ev.replyToken, [{
+    type: "template", altText: "ยืนยันยกเลิกนัด",
+    template: { type: "confirm", text: `ยกเลิกนัด ${whenText(booking)} ใช่ไหมครับ?`, actions: [
+      { type: "postback", label: "ยืนยันยกเลิก", data: `cancel-yes:${booking.id}`, displayText: "ยืนยันยกเลิก" },
+      { type: "postback", label: "ไม่ยกเลิก", data: "cancel-no", displayText: "ไม่ยกเลิก" },
+    ] },
+  }]);
+}
+
+async function handleCancelYes(ev, id) {
+  const { booking, why } = await ownBooking(ev, id);
+  if (!booking) return reply(ev.replyToken, [text(why)]);
+  const p = booking.extendedProperties.private;
+  const who = (booking.summary || "").replace(/^\s*(⏳|✅)\s*(รอยืนยัน|ยืนยันแล้ว)?\s*·?\s*/u, "");
+  await google(`${eventsPath()}/${booking.id}`, { method: "PATCH", body: {
+    summary: `❌ ลูกค้ายกเลิก · ${who}`,
+    transparency: "transparent", // shows as free: the slot opens again on the booking page
+    colorId: "8",
+    extendedProperties: { private: { ...p, cancelled: "1", cancelledAt: new Date().toISOString() } },
+  } });
+  return reply(ev.replyToken, [text(`ยกเลิกนัด ${whenText(booking)} เรียบร้อยแล้วครับ ถ้าอยากนัดใหม่ เลือกเวลาได้ที่ ${SITE}/book.html`)]);
+}
 
 async function handleCode(ev, code) {
   const userId = ev.source?.userId;
@@ -104,6 +152,7 @@ async function handleCode(ev, code) {
   const booking = found[0];
   const priv = booking.extendedProperties?.private || {};
   if (priv.lineUser && priv.lineUser !== userId) return reply(ev.replyToken, [text("รหัสนัดนี้ผูกกับบัญชี LINE อื่นไปแล้วครับ ถ้าเป็นนัดของคุณ ทักแอดมินในแชตนี้ได้เลย")]);
+  if (isCancelled(booking)) return reply(ev.replyToken, [text(`นัดรหัส ${code} ถูกยกเลิกไปแล้วครับ จองใหม่ได้ที่ ${SITE}/book.html`)]);
   if (!priv.lineUser && userId) {
     await google(`${eventsPath()}/${booking.id}`, { method: "PATCH", body: { extendedProperties: { private: { ...priv, lineUser: userId } } } });
   }
@@ -117,7 +166,7 @@ async function handleMine(ev) {
   const userId = ev.source?.userId;
   const mine = userId ? ((await google(eventsPath(), { query: {
     privateExtendedProperty: `lineUser=${userId}`, timeMin: new Date().toISOString(), singleEvents: "true", orderBy: "startTime",
-  } })).items || []).filter((e) => e.status !== "cancelled") : [];
+  } })).items || []).filter((e) => !isCancelled(e)) : [];
   if (!mine.length) return reply(ev.replyToken, [text(`ยังไม่มีนัดที่ผูกกับ LINE นี้ครับ จองได้ที่ ${SITE}/book.html แล้วส่งรหัสนัดมาในแชตนี้`)]);
   return reply(ev.replyToken, [flex(mine.map(card), `นัดของคุณ ${mine.length} นัด`)]);
 }
@@ -132,6 +181,13 @@ module.exports = async (req, res) => {
 
   let mineToHandle = [];
   for (const ev of events) {
+    if (ev.type === "postback") {
+      const d = String(ev.postback?.data || "");
+      if (d.startsWith("cancel:")) mineToHandle.push(["cancel-ask", ev, d.slice(7)]);
+      else if (d.startsWith("cancel-yes:")) mineToHandle.push(["cancel-yes", ev, d.slice(11)]);
+      else if (d === "cancel-no") mineToHandle.push(["cancel-no", ev]);
+      continue;
+    }
     const t = ev.type === "message" && ev.message?.type === "text" ? ev.message.text : "";
     const code = t.match(CODE_RE)?.[0]?.toUpperCase();
     if (code) mineToHandle.push(["code", ev, code]);
@@ -154,8 +210,12 @@ module.exports = async (req, res) => {
   }
 
   if (!env().ready || !process.env.LINE_CHANNEL_ACCESS_TOKEN) { console.error("line-webhook: not configured"); return res.status(200).json({ ok: false }); }
-  for (const [kind, ev, code] of mineToHandle) {
-    try { kind === "code" ? await handleCode(ev, code) : await handleMine(ev); }
+  const run = {
+    code: handleCode, mine: handleMine, "cancel-ask": handleCancelAsk, "cancel-yes": handleCancelYes,
+    "cancel-no": (ev) => reply(ev.replyToken, [text("โอเคครับ นัดยังอยู่เหมือนเดิม 🙌")]),
+  };
+  for (const [kind, ev, arg] of mineToHandle) {
+    try { await run[kind](ev, arg); }
     catch (err) {
       console.error("line-webhook:", err.message);
       await reply(ev.replyToken, [text("ขอโทษครับ ระบบนัดขัดข้องชั่วคราว ทักแอดมินในแชตนี้ได้เลย เดี๋ยวทีมช่วยดูให้")]).catch(() => {});
