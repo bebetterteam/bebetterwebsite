@@ -1,14 +1,15 @@
 /* Bebetter — "book a 15-minute call" page. Needs core.js (and i18n.js for tr / LANG).
-   The visitor picks a day and a time, fills a short form, and the booking is handed to our
-   LINE OA as a ready-typed message. The team confirms it there, adds it to the Bebetter
-   Google Calendar and sends the Google Meet link.
-   /api/availability reads that calendar's busy times, so a confirmed call (or anything else
-   on the calendar) shows as taken here. If the API can't be reached, every slot stays open
-   and the team sorts clashes out on LINE, same as before. */
+   1. /api/availability tells us which times are busy on the BeBetter and "Bebetter calls"
+      calendars, so taken slots are crossed out and full days greyed out.
+   2. The visitor picks a time, fills a short form and confirms. /api/book checks the slot is
+      still free and puts the booking straight into the "Bebetter calls" calendar.
+   3. The team adds a Google Meet link and invites the visitor's email.
+   If the API can't be reached (local preview, Google down), every slot stays open and the
+   booking falls back to a ready-typed LINE message or email, so nothing gets lost. */
 
-/* ── Opening hours: change these, nothing else needs to move ── */
+/* ── Opening hours: keep in step with HOURS in /api/book.js ── */
 const BOOKING = {
-  lineId: "@423lcwcr",          // LINE OA that receives the booking
+  lineId: "@423lcwcr",          // LINE OA for the optional chat
   email: "bebetter.th.official@gmail.com",
   days: [1, 2, 3, 4, 5],        // 0 = Sunday … 6 = Saturday
   from: "10:00",                // first start time, Bangkok time
@@ -31,8 +32,9 @@ const bkkToday = () => { const t = new Date(Date.now() + BKK * 60000); return { 
 const locale = () => (LANG === "th" ? "th-TH" : "en-GB");
 const fmt = (date, opts) => date.toLocaleDateString(locale(), { timeZone: "Asia/Bangkok", ...opts });
 const hhmm = (minutes) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-let busy = []; // [[startMs, endMs], …] from the calendar; empty until it loads (or if it can't)
+let busy = []; // [[startMs, endMs], …] from the calendars; empty until it loads (or if it can't)
 const isTaken = (start) => { const end = start + BOOKING.callMinutes * 60000; return busy.some(([a, b]) => start < b && end > a); };
 
 // Every bookable start time on a day, each marked free or taken.
@@ -56,14 +58,14 @@ function book() {
   const today = bkkToday();
   const lastDay = new Date(Date.UTC(today.y, today.m, today.d + BOOKING.aheadDays));
   const topics = { web: "web", line: "LINE OA", content: "content", pr: "marketing & PR", unsure: "not sure yet" };
-  const state = { y: today.y, m: today.m, day: null, time: null, topic: topics[new URLSearchParams(location.search).get("topic")] ? new URLSearchParams(location.search).get("topic") : null };
+  const fromLink = new URLSearchParams(location.search).get("topic");
+  const state = { y: today.y, m: today.m, day: null, time: null, topic: topics[fromLink] ? fromLink : null };
 
   /* ── step 1: calendar + times ───────────────────────── */
   const grid = $(".bk-days"), monthLbl = $(".bk-month"), prev = $(".bk-prev"), next = $(".bk-next");
-  const slotsEl = $(".bk-slots"), slotsHead = $(".bk-slots-head"), legend = $(".bk-legend");
-  const wk = $(".bk-wk");
-  // weekday initials, Monday first
-  wk.innerHTML = [1, 2, 3, 4, 5, 6, 0].map((i) => `<span>${fmt(new Date(Date.UTC(2026, 10, 1 + ((i - 0 + 7) % 7))), { weekday: "short" })}</span>`).join("");
+  const slotsEl = $(".bk-slots"), slotsHead = $(".bk-slots-head"), legend = $(".bk-legend"), notice = $(".bk-notice");
+  // weekday initials, Monday first (1 Nov 2026 was a Sunday)
+  $(".bk-wk").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((i) => `<span>${fmt(new Date(Date.UTC(2026, 10, 1 + i)), { weekday: "short" })}</span>`).join("");
 
   function renderMonth() {
     const first = new Date(Date.UTC(state.y, state.m, 1));
@@ -89,6 +91,7 @@ function book() {
     if (!state.day) {
       slotsHead.textContent = tr("Pick a day first");
       slotsEl.innerHTML = `<p class="bk-empty">${tr("Open days are in bold. We talk Monday to Friday, Bangkok time.")}</p>`;
+      legend.hidden = true;
       return;
     }
     const [y, m, d] = state.day.split("-").map(Number);
@@ -100,16 +103,17 @@ function book() {
     legend.hidden = !slots.some((s) => !s.free);
     if (!reduce) gsap.from($$(".bk-slot", slotsEl), { y: 14, opacity: 0, duration: 0.4, stagger: 0.025, ease: "power3.out" });
   }
+  const render = () => { renderMonth(); renderSlots(); syncNext(); };
 
   grid.addEventListener("click", (e) => {
     const b = e.target.closest(".bk-day");
     if (!b || b.disabled) return;
-    state.day = b.dataset.key; state.time = null;
-    renderMonth(); renderSlots(); syncNext();
+    state.day = b.dataset.key; state.time = null; notice.hidden = true;
+    render();
   });
   slotsEl.addEventListener("click", (e) => {
     const b = e.target.closest(".bk-slot");
-    if (!b) return;
+    if (!b || b.disabled) return;
     state.time = +b.dataset.t;
     $$(".bk-slot", slotsEl).forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b); });
     syncNext();
@@ -132,48 +136,51 @@ function book() {
     }
     state.day = null;
   }
-  firstFree();
-  renderMonth(); renderSlots(); syncNext();
+  // keep the visitor's pick unless it's now taken
+  function keepPickValid() {
+    if (!state.day) return firstFree();
+    const [y, m, d] = state.day.split("-").map(Number);
+    if (!hasFree(y, m - 1, d)) { state.time = null; firstFree(); }
+    else if (state.time != null && isTaken(bkkInstant(y, m - 1, d, state.time).getTime())) state.time = null;
+  }
+  // busy times from the calendars; the page works without them
+  function loadBusy() {
+    return fetch("/api/availability", { headers: { accept: "application/json" }, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => { busy = Array.isArray(data.busy) ? data.busy : []; keepPickValid(); render(); })
+      .catch(() => { /* no calendar (local preview, or not set up yet): every slot stays open */ });
+  }
+  firstFree(); render(); loadBusy();
 
-  // busy times from the calendar; the page works without them
-  fetch("/api/availability", { headers: { accept: "application/json" } })
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((data) => {
-      busy = Array.isArray(data.busy) ? data.busy : [];
-      if (!busy.length) return;
-      // a pick made before the calendar arrived may now be taken
-      if (state.day) {
-        const [y, m, d] = state.day.split("-").map(Number);
-        if (!hasFree(y, m - 1, d)) firstFree();
-        else if (state.time != null && isTaken(bkkInstant(y, m - 1, d, state.time).getTime())) state.time = null;
-      }
-      renderMonth(); renderSlots(); syncNext();
-    })
-    .catch(() => { /* no calendar (local preview, or not set up yet): every slot stays open */ });
-
-  /* ── steps: 1 pick → 2 details → 3 sent ─────────────── */
+  /* ── steps: 1 pick → 2 details → 3 booked (or a LINE/email fallback) ── */
   const steps = $$(".bk-step", card), dots = $$(".bk-progress li");
-  function show(n) {
-    steps.forEach((s, i) => (s.hidden = i !== n));
-    dots.forEach((d, i) => d.classList.toggle("is-on", i <= n));
-    if (!reduce) gsap.from(steps[n], { y: 24, opacity: 0, duration: 0.5, ease: "expo.out" });
-    if (n > 0) card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  const stepEl = { pick: $(".bk-pick"), form: $(".bk-form"), done: $(".bk-done"), fallback: $(".bk-fallback") };
+  const order = { pick: 0, form: 1, done: 2, fallback: 2 };
+  function show(name) {
+    steps.forEach((s) => (s.hidden = s !== stepEl[name]));
+    dots.forEach((d, i) => d.classList.toggle("is-on", i <= order[name]));
+    if (!reduce) gsap.from(stepEl[name], { y: 24, opacity: 0, duration: 0.5, ease: "expo.out" });
+    if (name !== "pick") card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
 
-  function whenText() {
+  function when() {
     const [y, m, d] = state.day.split("-").map(Number);
-    const date = fmt(new Date(Date.UTC(y, m - 1, d)), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    return { date, time: `${hhmm(state.time)}–${hhmm(state.time + BOOKING.callMinutes)}` };
+    const start = bkkInstant(y, m - 1, d, state.time);
+    return {
+      start, end: new Date(start.getTime() + BOOKING.callMinutes * 60000),
+      date: fmt(new Date(Date.UTC(y, m - 1, d)), { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+      time: `${hhmm(state.time)}–${hhmm(state.time + BOOKING.callMinutes)}`,
+    };
   }
 
   toForm.onclick = () => {
-    const w = whenText();
+    const w = when();
     $$(".bk-when").forEach((el) => (el.innerHTML = `<b>${w.date}</b><span>${w.time} · ${tr("Bangkok time")} · Google Meet</span>`));
-    show(1);
+    err.hidden = true;
+    show("form");
     $("#bk-name").focus({ preventScroll: true });
   };
-  $(".bk-back").onclick = () => show(0);
-
+  $(".bk-back").onclick = () => show("pick");
   $("#bk-note").placeholder = tr("e.g. we sell on Facebook and want a LINE OA shop");
 
   // topic chips
@@ -183,48 +190,88 @@ function book() {
   topicBox.addEventListener("click", (e) => {
     const b = e.target.closest(".bk-topic");
     if (!b) return;
-    state.topic = b.dataset.k;
-    $$(".bk-topic", topicBox).forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b); });
+    state.topic = state.topic === b.dataset.k ? null : b.dataset.k; // tap again to clear
+    $$(".bk-topic", topicBox).forEach((x) => { const on = x.dataset.k === state.topic; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
   });
 
+  const v = (sel) => ($(sel)?.value || "").trim();
+  // the same booking as plain text, for LINE / email
   function message() {
-    const w = whenText();
-    const v = (id) => $(id).value.trim();
-    const lines = [
+    const w = when();
+    const always = [
       tr("Hi Bebetter! I'd like to book a free 15-minute call."),
       "",
       `${tr("Day")}: ${w.date}`,
       `${tr("Time")}: ${w.time} (${tr("Bangkok time")})`,
       `${tr("Name")}: ${v("#bk-name")}`,
     ];
-    if (v("#bk-email")) lines.push(`${tr("Email")}: ${v("#bk-email")}`);
-    if (v("#bk-brand")) lines.push(`${tr("Brand / shop")}: ${v("#bk-brand")}`);
-    if (state.topic) lines.push(`${tr("About")}: ${tr(topics[state.topic])}`);
-    if (v("#bk-note")) lines.push(`${tr("Details")}: ${v("#bk-note")}`);
-    return lines.join("\n");
+    const optional = [
+      v("#bk-email") && `${tr("Email")}: ${v("#bk-email")}`,
+      v("#bk-contact") && `${tr("Phone / LINE")}: ${v("#bk-contact")}`,
+      v("#bk-brand") && `${tr("Brand / shop")}: ${v("#bk-brand")}`,
+      state.topic && `${tr("About")}: ${tr(topics[state.topic])}`,
+      v("#bk-note") && `${tr("Details")}: ${v("#bk-note")}`,
+    ].filter(Boolean);
+    return [...always, ...optional].join("\n");
+  }
+  const lineLink = (text) => `https://line.me/R/oaMessage/${encodeURIComponent(BOOKING.lineId)}/?${encodeURIComponent(text)}`;
+
+  const form = $(".bk-form"), sendBtn = $(".bk-send"), sendLbl = $(".bk-send span"), err = $(".bk-err");
+  const fail = (text) => { err.textContent = text; err.hidden = false; };
+  function backToPick(text) {
+    state.time = null;
+    notice.textContent = text; notice.hidden = false;
+    loadBusy().finally(() => { keepPickValid(); render(); });
+    render(); show("pick");
   }
 
-  const form = $(".bk-form");
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     form.classList.add("tried");
+    err.hidden = true;
     if (!form.reportValidity()) return;
-    const text = message();
-    const lineUrl = `https://line.me/R/oaMessage/${encodeURIComponent(BOOKING.lineId)}/?${encodeURIComponent(text)}`;
-    window.open(lineUrl, "_blank", "noopener");
-    // step 3: what happens next, plus a way out if LINE didn't open
-    const w = whenText();
-    $(".bk-done-when").innerHTML = `<b>${w.date}</b><span>${w.time} · ${tr("Bangkok time")}</span>`;
-    $(".bk-relaunch").href = lineUrl;
-    $(".bk-mail").href = `mailto:${BOOKING.email}?subject=${encodeURIComponent(tr("Booking a 15-minute call"))}&body=${encodeURIComponent(text)}`;
-    const [y, m, d] = state.day.split("-").map(Number);
-    const g = (dt) => dt.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    const start = bkkInstant(y, m - 1, d, state.time), end = bkkInstant(y, m - 1, d, state.time + BOOKING.callMinutes);
-    $(".bk-cal").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(tr("Bebetter · 15-minute call (waiting for confirmation)"))}&dates=${g(start)}/${g(end)}&details=${encodeURIComponent(tr("We'll confirm on LINE and send the Google Meet link."))}`;
-    show(2);
-    if (!reduce) gsap.from(".bk-done .stk", { scale: 0, rotation: -120, duration: 0.8, ease: "back.out(2.4)", delay: 0.1 });
+    const w = when();
+    const payload = {
+      start: w.start.getTime(), name: v("#bk-name"), email: v("#bk-email"), contact: v("#bk-contact"),
+      brand: v("#bk-brand"), topic: state.topic, note: v("#bk-note"), website: v("[name=website]"),
+    };
+    sendBtn.disabled = true; sendBtn.classList.add("is-busy"); sendLbl.textContent = tr("booking…");
+    let r = null, body = {};
+    try {
+      r = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+      body = await r.json().catch(() => ({}));
+    } catch { r = null; }
+    sendBtn.disabled = false; sendBtn.classList.remove("is-busy"); sendLbl.textContent = tr("confirm booking");
+
+    if (r && r.ok) return booked(w, payload.email);
+    if (r && r.status === 409) { busy.push([w.start.getTime(), w.end.getTime()]); return backToPick(tr("Someone just booked that time. Please pick another one.")); }
+    if (r && r.status === 400 && body.error === "email") return fail(tr("Please check your email address."));
+    if (r && r.status === 400 && body.error === "slot") return backToPick(tr("That time can't be booked any more. Please pick another one."));
+    if (r && r.status === 429) return fail(tr("You already have calls booked with us. Chat with us on LINE if you need another time."));
+    fallback(w); // the API isn't there or Google failed: hand the booking over by LINE / email
   });
-  $(".bk-again").onclick = () => { state.time = null; renderSlots(); syncNext(); show(0); };
+
+  function calLink(w, title, details) {
+    const g = (dt) => dt.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${g(w.start)}/${g(w.end)}&details=${encodeURIComponent(details)}`;
+  }
+  function booked(w, email) {
+    busy.push([w.start.getTime(), w.end.getTime()]);
+    $(".bk-done .bk-done-when").innerHTML = `<b>${w.date}</b><span>${w.time} · ${tr("Bangkok time")}</span>`;
+    $(".bk-done-email").textContent = email;
+    $(".bk-cal").href = calLink(w, tr("Bebetter · 15-minute call"), tr("We'll email you the Google Meet link."));
+    $(".bk-line").href = lineLink(`${tr("Hi Bebetter! I've booked a call on")} ${w.date} ${w.time} ${tr("(Bangkok time)")} · ${v("#bk-name")}`);
+    show("done");
+    if (!reduce) gsap.from(".bk-done .stk", { scale: 0, rotation: -120, duration: 0.8, ease: "back.out(2.4)", delay: 0.1 });
+  }
+  function fallback(w) {
+    const text = message();
+    $(".bk-fallback .bk-done-when").innerHTML = `<b>${w.date}</b><span>${w.time} · ${tr("Bangkok time")}</span>`;
+    $(".bk-relaunch").href = lineLink(text);
+    $(".bk-mail").href = `mailto:${BOOKING.email}?subject=${encodeURIComponent(tr("Booking a 15-minute call"))}&body=${encodeURIComponent(text)}`;
+    show("fallback");
+  }
+  $(".bk-again").onclick = () => { state.time = null; render(); show("pick"); };
 
   if (reduce) return;
   gsap.from(".bk-hero > *", { y: 40, opacity: 0, duration: 0.9, stagger: 0.08, ease: "expo.out" });

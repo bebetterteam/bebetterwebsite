@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Montserrat:wght@800&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Noto+Serif+Thai:wght@500;600&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,800;0,900;1,400&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261202f" />
-<link rel="stylesheet" href="book.css?v=20261202f" />
+<link rel="stylesheet" href="styles.css?v=20261202h" />
+<link rel="stylesheet" href="book.css?v=20261202h" />
 </head>
 <body data-page="book">
 
@@ -99,13 +99,13 @@
     <p>Tell us what's slowing you down. We listen first, then come back with a solution and a price within 3 days. No strings attached.</p>
     <ol class="bk-how">
       <li><b>01</b><span>Pick a day and a time</span></li>
-      <li><b>02</b><span>Send it to us on LINE</span></li>
-      <li><b>03</b><span>We confirm and send the Google Meet link</span></li>
+      <li><b>02</b><span>Confirm. The time is yours right away</span></li>
+      <li><b>03</b><span>We email you the Google Meet link</span></li>
     </ol>
   </section>
 
   <section class="bk-card" aria-label="Book a call">
-    <ol class="bk-progress" aria-hidden="true"><li class="is-on">time</li><li>details</li><li>send</li></ol>
+    <ol class="bk-progress" aria-hidden="true"><li class="is-on">time</li><li>details</li><li>booked</li></ol>
 
     <div class="bk-step bk-pick">
       <div class="bk-cal-wrap">
@@ -120,6 +120,7 @@
       <div class="bk-times">
         <b class="bk-slots-head" aria-live="polite"></b>
         <small class="bk-tz">15 minutes · Bangkok time (GMT+7)</small>
+        <p class="bk-notice" role="status" hidden></p>
         <div class="bk-slots"></div>
         <small class="bk-legend" hidden><s>10:00</s> already booked</small>
         <button type="button" class="bk-go" disabled>next <i aria-hidden="true">→</i></button>
@@ -129,24 +130,37 @@
     <form class="bk-step bk-form" hidden novalidate>
       <button type="button" class="bk-back">← change time</button>
       <div class="bk-when"></div>
-      <label class="bk-field"><span>Your name *</span><input id="bk-name" name="name" required autocomplete="name" /></label>
-      <label class="bk-field"><span>Email (for the calendar invite)</span><input id="bk-email" name="email" type="email" autocomplete="email" inputmode="email" /></label>
-      <label class="bk-field"><span>Brand or shop</span><input id="bk-brand" name="brand" autocomplete="organization" /></label>
+      <label class="bk-field"><span>Your name *</span><input id="bk-name" name="name" required maxlength="80" autocomplete="name" /></label>
+      <label class="bk-field"><span>Email * (we send the Google Meet link here)</span><input id="bk-email" name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" /></label>
+      <label class="bk-field"><span>Phone or LINE ID</span><input id="bk-contact" name="contact" maxlength="60" autocomplete="tel" /></label>
+      <label class="bk-field"><span>Brand or shop</span><input id="bk-brand" name="brand" maxlength="120" autocomplete="organization" /></label>
       <div class="bk-field"><span>What's it about?</span><div class="bk-topics" role="group" aria-label="What's it about?"></div></div>
-      <label class="bk-field"><span>Anything we should know?</span><textarea id="bk-note" name="note" rows="3" placeholder="e.g. we sell on Facebook and want a LINE OA shop"></textarea></label>
-      <button type="submit" class="bk-send"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#line" /></svg>send booking on LINE</button>
-      <small class="bk-fine">LINE opens with your booking typed out. Just press send. The time is held once we reply.</small>
+      <label class="bk-field"><span>Anything we should know?</span><textarea id="bk-note" name="note" rows="3" maxlength="1000"></textarea></label>
+      <div class="bk-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <p class="bk-err" role="alert" hidden></p>
+      <button type="submit" class="bk-send"><span>confirm booking</span></button>
+      <small class="bk-fine">Your time is held right away. We'll email the Google Meet link within 1 working day.</small>
     </form>
 
     <div class="bk-step bk-done" hidden>
       <span class="stk" aria-hidden="true"><svg><use href="#heart" /></svg></span>
-      <h2 class="heavy">nearly <span class="serif">there!</span></h2>
+      <h2 class="heavy">you're <span class="serif">booked!</span></h2>
       <div class="bk-done-when"></div>
-      <p>Press send in LINE and we'll confirm your time and send the Google Meet link within 1 working day.</p>
+      <p>We've saved this time for you. Look out for a Google Meet invite at <b class="bk-done-email"></b> within 1 working day.</p>
       <div class="bk-done-links">
-        <a class="bk-relaunch" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#line" /></svg>open LINE again</a>
-        <a class="bk-cal" target="_blank" rel="noopener">add to Google Calendar</a>
-        <a class="bk-mail">no LINE? send by email</a>
+        <a class="bk-cal" target="_blank" rel="noopener">add to my calendar</a>
+        <a class="bk-line" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#line" /></svg>chat with us on LINE</a>
+      </div>
+    </div>
+
+    <div class="bk-step bk-fallback" hidden>
+      <span class="stk" aria-hidden="true"><svg><use href="#smiley" /></svg></span>
+      <h2 class="heavy">one more <span class="serif">step.</span></h2>
+      <div class="bk-done-when"></div>
+      <p>Our booking system didn't answer just now. Send your booking on LINE or by email instead, and we'll confirm the time within 1 working day.</p>
+      <div class="bk-done-links">
+        <a class="bk-relaunch" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#line" /></svg>send on LINE</a>
+        <a class="bk-mail">send by email</a>
       </div>
       <button type="button" class="bk-again">pick another time</button>
     </div>
@@ -179,8 +193,8 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
-<script src="i18n.js?v=20261202g"></script>
-<script src="core.js?v=20261202f"></script>
-<script src="book.js?v=20261202f"></script>
+<script src="i18n.js?v=20261202h"></script>
+<script src="core.js?v=20261202h"></script>
+<script src="book.js?v=20261202h"></script>
 </body>
 </html>
