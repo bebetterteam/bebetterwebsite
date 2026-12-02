@@ -175,11 +175,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pr-n { display: inline-block; margin-top: 38px; font-size: 14px; font-weight: 700; padding: 3px 8px 5px; border-radius: 7px; background: var(--black); color: var(--paper); }
 .promise h3 { margin: 14px 0 0; font-size: clamp(24px, 2.2vw, 32px); font-weight: 900; letter-spacing: -.035em; line-height: 1.05; }
 .promise p { margin: 10px 0 0; font-size: 17px; line-height: 1.5; color: var(--grey-30); max-width: 340px; }
-.crafts { max-width: 1180px; margin: clamp(64px, 11vh, 120px) auto 0; padding-top: 28px; border-top: 2px solid var(--black); display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 18px 40px; text-align: left; }
-.crafts-lead { margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(24px, 2.2vw, 32px); }
-.crafts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.crafts b { display: block; font-size: 20px; font-weight: 900; letter-spacing: -.03em; }
-.crafts span { display: block; margin-top: 2px; font-size: 16px; color: var(--grey-30); }
+.crafts { max-width: 1180px; margin: clamp(72px, 12vh, 130px) auto 0; text-align: center; }
+.crafts-lead { margin: 0; text-wrap: balance; font-weight: 900; font-size: clamp(30px, 3.4vw, 50px); letter-spacing: -.04em; line-height: 1.05; }
+.crafts ul { list-style: none; margin: clamp(40px, 6vh, 60px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); text-align: left; }
+/* the li is GSAP's (scroll-in); tilt and hover live on .craft so the two transforms never fight */
+.craft { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 190px; padding: 30px 28px 28px; border-radius: 24px;
+  transform: rotate(var(--r)); transition: transform .5s var(--ease), box-shadow .5s var(--ease); box-shadow: 0 18px 40px rgba(0,0,0,.08); }
+.craft:hover { transform: rotate(0deg) translateY(-8px); box-shadow: 0 26px 50px rgba(0,0,0,.14); }
+.c-mkt { --r: -2deg; background: #e6c9ff; }
+.c-con { --r: 1.6deg; background: var(--lime); }
+.c-dev { --r: -1deg; background: var(--dark); color: var(--paper); }
+.craft .stk { width: 78px; height: 78px; top: -30px; right: 22px; }
+.craft b { display: block; font-size: clamp(30px, 2.8vw, 40px); font-weight: 900; letter-spacing: -.045em; line-height: 1; }
+.craft .cd { display: block; margin-top: 8px; font-size: 17px; line-height: 1.4; color: rgba(0,0,0,.62); }
+.c-dev .cd { color: var(--grey-70); }
 
 /* ── Lab (dark): our own side projects ─────────────────── */
 .work { position: relative; background: var(--black); color: var(--paper); padding: clamp(110px, 18vh, 180px) var(--gutter) clamp(110px, 16vh, 170px); overflow: hidden; }
@@ -262,12 +271,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .o-txt b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
 .o-txt span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; color: var(--muted); }
 .o-price { justify-self: end; text-align: right; font-size: 13.5px; font-weight: 700; padding: 5px 11px 6px; border-radius: 99px; background: var(--chip-bg); color: var(--chip-fg); white-space: nowrap; }
-.o-price { display: none; } /* prices hidden for now: delete this line to show the chips again */
-.offer li { grid-template-columns: minmax(0, 1fr); }
 /* long lists go two columns on desktop so the sticky pane fits on one screen */
 @media (min-width: 1024px) {
   .offer.long { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
-  .offer.long li { align-items: start; padding: 11px 0; }
+  .offer.long li { grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; padding: 11px 0; } /* narrow columns: chip under the text */
+  .offer.long .o-price { justify-self: start; text-align: left; }
   .offer.long .o-txt span { font-size: 14px; }
 }
 .pane-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: clamp(22px, 3vh, 32px); }
@@ -282,6 +290,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pane-note { font-size: 15px; font-weight: 500; color: var(--muted); }
 .pane-book { font-size: 16px; font-weight: 700; border-bottom: 2px solid currentColor; padding-bottom: 1px; transition: opacity .3s; }
 .pane-book:hover { opacity: .7; }
+.pane-more { font-size: 16px; font-weight: 600; opacity: .75; border-bottom: 1.5px dashed currentColor; padding-bottom: 1px; transition: opacity .3s; }
+.pane-more:hover { opacity: 1; }
 .pane-foot .pane-note { flex-basis: 100%; }
 .pr-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-weight: 700; font-size: 16px; border-bottom: 2px solid var(--black); padding-bottom: 1px; }
 .pr-link i { font-style: normal; transition: transform .35s var(--ease); }
@@ -425,8 +435,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .pr-n { margin-top: 0; justify-self: start; }
   .promise h3 { margin-top: 8px; font-size: 21px; }
   .promise p { font-size: 15px; }
-  .crafts { grid-template-columns: 1fr; }
-  .crafts ul { grid-template-columns: 1fr; gap: 14px; }
+  .crafts ul { grid-template-columns: 1fr; gap: 34px; }
+  .craft { min-height: 0; padding: 26px 22px 22px; }
+  .craft .stk { width: 62px; height: 62px; top: -24px; }
   .work .scribble, .work .blob { display: none; }
   .lab-grid { grid-template-columns: 1fr; }
   .exp-next { padding-top: 34px; }
@@ -481,7 +492,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ── Thai ────────────────────────────────────────────── */
 :lang(th) .heavy { letter-spacing: -.01em; line-height: 1.14; }
-:lang(th) .crafts-lead { font-family: var(--thai); font-style: normal; font-weight: 600; }
+:lang(th) .crafts-lead { letter-spacing: 0; line-height: 1.25; }
 :lang(th) .serif { font-family: "Noto Serif Thai", var(--serif); font-style: normal; font-weight: 600; letter-spacing: 0; }
 :lang(th) .hero-title { font-size: clamp(40px, 6.4vw, 104px); }
 :lang(th) .say-track { line-height: 1.3; }

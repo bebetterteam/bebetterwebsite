@@ -1,0 +1,138 @@
+/* Copy for the service landing pages (/services/<slug>, /en/services/<slug>).
+   Prices and the offer list are NOT here: tools/build.js reads them from the matching
+   service panel in index.html, so the home page stays the single source of truth.
+   Facts only from the site itself (panels, FAQ, guides). Thai first: that's what people search. */
+module.exports = [
+  {
+    pane: "p-web", slug: "website", topic: "web", sticker: "#bolt",
+    th: {
+      name: "เว็บไซต์ & ระบบ",
+      title: "รับทำเว็บไซต์ แลนดิ้งเพจ เว็บแอป และ SEO สำหรับ SME | Bebetter",
+      description: "รับทำเว็บไซต์ แลนดิ้งเพจ และเว็บแอปที่ทำงานให้ธุรกิจได้จริง พร้อมระบบอัตโนมัติ n8n / Make, เครื่องมือ AI และ SEO / AEO ให้ Google และ AI แนะนำร้านคุณ ทีมในกรุงเทพฯ คุยฟรี 15 นาที",
+      h1: "รับทำเว็บไซต์และระบบ ที่ทำงานให้ธุรกิจคุณได้จริง",
+      lead: "ตั้งแต่แลนดิ้งเพจหน้าเดียวที่พาลูกค้าไปโทร สมัคร หรือซื้อ ไปจนถึงเว็บแอประบบจอง สมาชิก และหลังบ้านที่ออกแบบตามวิธีทำงานจริงของคุณ เชื่อมทุกอย่างด้วยระบบอัตโนมัติ และดูแลให้ทั้งคนและ AI หาคุณเจอ",
+      who: ["SME ที่อยากมีเว็บไซต์หรือแลนดิ้งเพจที่ช่วยขายได้จริง", "ธุรกิจที่ยังคัดลอกออเดอร์ ลีด หรือรายงานด้วยมือทุกวัน", "ร้านที่อยากติดอันดับ Google และให้ ChatGPT แนะนำ", "ทีมที่อยากได้ระบบเฉพาะทาง เช่น ระบบจอง สมาชิก หรือหลังบ้าน"],
+      faq: [
+        ["รับทำเว็บไซต์ราคาเท่าไร", "เว็บแอปและแลนดิ้งเพจประเมินราคาตามขอบเขตงาน เริ่มจากคุยฟรี 15 นาที แล้วเราส่งวิธีแก้พร้อมราคาภายใน 3 วัน ส่วน SEO เริ่มที่ ฿4,500 และ AEO เริ่มที่ ฿3,500"],
+        ["SEO กับ AEO ต่างกันยังไง", "SEO ช่วยให้เว็บไซต์ติดอันดับบน Google ส่วน AEO (Answer Engine Optimization) ทำให้ ChatGPT และผู้ช่วย AI อื่นๆ แนะนำธุรกิจคุณเวลาลูกค้าถามหา ถ้ามีหน้าร้าน เริ่มจาก Google Business ก่อน ถ้าขายออนไลน์ SEO กับ AEO ทำคู่กันได้ผลดีที่สุด"],
+        ["เว็บที่ทำเสร็จเป็นของใคร", "เป็นของคุณ โค้ดทุกบรรทัดอยู่ใน repository ของคุณเอง พร้อมประวัติการแก้ไขครบ ไม่มีการผูกมัด"],
+        ["ต้องมีความรู้ด้านเทคนิคไหม", "ไม่ต้องเลย เราดูแลการสร้างทั้งหมด ทั้งระบบอัตโนมัติ, AI, การเชื่อมระบบ และโฮสติ้ง คุณแค่ตรวจ อนุมัติ และใช้งาน"],
+        ["เริ่มจากงานเล็กๆ ได้ไหม", "ได้ งานครั้งเดียวอย่างแลนดิ้งเพจก็รับ และถ้าใช้หลายบริการพร้อมกัน แพ็กเกจรวมถูกกว่าซื้อแยก 11%"],
+      ],
+    },
+    en: {
+      name: "Websites & systems",
+      title: "Websites, landing pages, web apps & SEO for SMEs in Bangkok | Bebetter",
+      description: "Websites, landing pages and web apps that do real work, plus n8n / Make automations, AI tools and SEO / AEO so Google and AI recommend you. A small team in Bangkok. Free 15-minute call.",
+      h1: "Websites and systems that do real work for your business",
+      lead: "From a one-page landing page that gets the call, the sign-up or the sale, to booking, membership and back-office web apps built around how you actually work. We connect it all with automations and make sure people and AI can find you.",
+      who: ["SMEs that want a website or landing page that actually sells", "Businesses still copying orders, leads or reports by hand", "Shops that want to rank on Google and get recommended by ChatGPT", "Teams that need a custom system: bookings, members, back office"],
+      faq: [
+        ["How much does a website cost?", "Web apps and landing pages are quoted per project. Start with a free 15-minute call and we come back with a solution and a price within 3 days. SEO starts at ฿4,500 and AEO at ฿3,500."],
+        ["What's the difference between SEO and AEO?", "SEO keeps your website ranking on Google. AEO, Answer Engine Optimization, makes ChatGPT and other AI assistants recommend your business when customers ask. If you have a shop people visit, start with Google Business; if you sell online, SEO and AEO work best together."],
+        ["Who owns the website you build?", "You do. Every line lives in a repository you own, with full version history. No lock-in."],
+        ["Do I need to know anything technical?", "Not at all. We handle the build: automations, AI, integrations and hosting. You review, approve and use it."],
+        ["Can I start small?", "Yes. One-off jobs like a landing page are fine, and bundles of several services come in 11% under buying them separately."],
+      ],
+    },
+  },
+  {
+    pane: "p-line", slug: "line-oa", topic: "line", sticker: "#bot",
+    th: {
+      name: "LINE OA",
+      title: "รับทำ LINE OA ร้านค้า ริชเมนู และบอทแอดมิน ราคาเริ่ม ฿1,290 | Bebetter",
+      description: "รับทำ LINE OA ครบ ตั้งค่าร้านค้าบน LINE OA ฿2,900 ริชเมนู ฿1,290 ต่อชุด AI Rich Menu Pro และบอทแอดมินที่ตอบคำถามและช่วยปิดการขาย พัฒนาบน LINE API อย่างเป็นทางการ คุยฟรี 15 นาที",
+      h1: "รับทำ LINE OA ให้ทำงานเหมือนหน้าร้าน",
+      lead: "ลูกค้าคนไทยอยู่บน LINE อยู่แล้ว เราตั้งค่าร้านค้าบน LINE OA ออกแบบริชเมนูที่พาลูกค้าไปถูกที่ และทำบอทแอดมินที่ตอบคำถามและช่วยปิดการขายด้วยน้ำเสียงแบรนด์คุณ พัฒนาบน LINE API อย่างเป็นทางการ",
+      who: ["ร้านที่ลูกค้าทักมาทาง LINE เยอะจนตอบไม่ทัน", "ธุรกิจที่อยากเปิดหน้าร้านบน LINE OA", "เจ้าของ OA ที่อยากได้ริชเมนูสวยและใช้งานง่าย", "ร้านที่อยากให้บอทช่วยตอบคำถามซ้ำๆ และปิดการขาย"],
+      faq: [
+        ["ทำริชเมนู LINE ราคาเท่าไร", "ริชเมนูอย่างเดียว ฿1,290 ต่อชุด ร้านค้าบน LINE OA พร้อมริชเมนู ฿3,900 จ่ายครั้งเดียว ส่วน AI Rich Menu Pro ที่พาลูกค้าไปเจอคำตอบที่ถูกต้อง ฿6,900 และหน้าเพิ่มหน้าละ ฿1,900"],
+        ["ตั้งค่าร้านค้าบน LINE OA ราคาเท่าไร", "ตั้งค่าร้านค้าบน LINE OA ให้พร้อมรับลูกค้า ฿2,900 จ่ายครั้งเดียว"],
+        ["บอทแอดมินทำอะไรได้บ้าง", "ตอบคำถามที่ลูกค้าถามบ่อยและช่วยปิดการขายด้วยน้ำเสียงแบรนด์คุณ ราคาวางขอบเขตตามงบ เราคุยกันก่อนว่าบอทควรตอบอะไร และส่งต่อให้แอดมินเมื่อไร"],
+        ["เชื่อม LINE OA กับระบบอื่นได้ไหม", "ได้ LINE มักเป็นประตูหน้าร้าน เบื้องหลังเราเชื่อมเครื่องมือของคุณด้วยระบบอัตโนมัติ ให้ออเดอร์ ลีด และรายงานเดินเองได้ แทนการคัดลอกด้วยมือ"],
+        ["เริ่มจากงานเล็กๆ ได้ไหม", "ได้ ทำแค่ริชเมนูชุดเดียวก็รับ และถ้าใช้หลายบริการพร้อมกัน แพ็กเกจรวมถูกกว่าซื้อแยก 11%"],
+      ],
+    },
+    en: {
+      name: "LINE OA",
+      title: "LINE OA setup, rich menus & chatbots in Thailand, from ฿1,290 | Bebetter",
+      description: "LINE OA storefront setup ฿2,900, rich menus ฿1,290 per set, AI Rich Menu Pro and a Bot Admin that answers questions and helps close sales. Built on the official LINE API. Free 15-minute call.",
+      h1: "A LINE OA that works like a shop",
+      lead: "Thai customers are already on LINE. We set up your LINE OA storefront, design rich menus that send people to the right place, and build a Bot Admin that answers questions and helps close sales in your brand's tone, all on the official LINE API.",
+      who: ["Shops getting more LINE messages than they can answer", "Businesses that want a storefront on LINE OA", "OA owners who want a clear, good-looking rich menu", "Teams that want a bot to handle repeat questions and close sales"],
+      faq: [
+        ["How much is a LINE rich menu?", "A rich menu on its own is ฿1,290 per set. A LINE OA storefront with a rich menu is ฿3,900, one time. AI Rich Menu Pro, which routes customers to the right answer, is ฿6,900 with extra pages at ฿1,900 each."],
+        ["How much is a LINE OA storefront setup?", "Setting up your shop on LINE OA, ready for customers, is ฿2,900, one time."],
+        ["What can the Bot Admin do?", "It answers the questions customers ask most and helps close sales in your brand's tone. It's scoped to your budget: we agree first what the bot should answer and when it hands over to your admin."],
+        ["Can LINE OA connect to our other tools?", "Yes. LINE is often the front door; behind it we connect your tools with automations so orders, leads and reports move by themselves instead of being copied by hand."],
+        ["Can I start small?", "Yes. A single rich menu is fine, and bundles of several services come in 11% under buying them separately."],
+      ],
+    },
+  },
+  {
+    pane: "p-content", slug: "content", topic: "content", sticker: "#cam",
+    th: {
+      name: "คอนเทนต์ & โฆษณา",
+      title: "รับทำคอนเทนต์รายเดือน ยิงแอด Facebook TikTok ถ่ายวิดีโอสั้น | Bebetter",
+      description: "รับทำคอนเทนต์รายเดือน ฿14,900 แคปชันไทยในน้ำเสียงแบรนด์ ออกแบบทุกโพสต์ ยิงแอด Facebook และ TikTok ถ่ายวิดีโอสั้น กราฟิก และโมชันกราฟิก ไม่มีอะไรโพสต์โดยที่คุณไม่อนุมัติ คุยฟรี 15 นาที",
+      h1: "รับทำคอนเทนต์ ยิงแอด และวิดีโอ ที่ทำให้เพจคุณไม่เงียบ",
+      lead: "วางแผนคอนเทนต์ เขียนแคปชันไทยในน้ำเสียงแบรนด์คุณ ออกแบบทุกโพสต์ และตั้งเวลาโพสต์ให้ ทั้งยิงแอด Facebook และ TikTok ถ่ายวิดีโอสั้น ไปจนถึงทีมโปรดักชันเต็มรูปแบบ ทุกโพสต์รอคุณอนุมัติก่อนเสมอ",
+      who: ["เจ้าของร้านที่ไม่มีเวลาทำคอนเทนต์เอง", "แบรนด์ที่อยากให้เพจมีโพสต์สม่ำเสมอในน้ำเสียงเดียวกัน", "ธุรกิจที่อยากยิงแอดให้ได้ผลด้วยครีเอทีฟที่เข้ากัน", "ร้านที่อยากได้วิดีโอสั้นและภาพสินค้าจริง"],
+      faq: [
+        ["รับทำคอนเทนต์รายเดือนราคาเท่าไร", "คอนเทนต์รายเดือน ฿14,900 ต่อเดือน รวมวางแผน แคปชันไทย ออกแบบทุกโพสต์ และตั้งเวลาโพสต์ ถ้าให้เราตอบคอมเมนต์และกล่องข้อความด้วย ฿18,900 ต่อเดือน"],
+        ["ค่ายิงแอดคิดยังไง", "ค่าบริการ 18% ของงบโฆษณา โดยงบขั้นต่ำ ฿50,000 เราวางแผนและดูแลแคมเปญ พร้อมทำครีเอทีฟให้เข้ากัน"],
+        ["จะมีอะไรโพสต์โดยที่เราไม่เห็นไหม", "ไม่มี ทุกโพสต์รออนุมัติบนปฏิทินที่ใช้ร่วมกัน และภาพไม่ใช่ภาพ AI สุ่มๆ แต่ใช้ภาพสินค้าจริงของคุณเป็นฐาน จัดฉากในสไตล์แบรนด์"],
+        ["โพสต์ลงช่องทางไหนได้บ้าง", "ทุกแพ็กเกจรวม Facebook ส่วน LINE OA, Instagram และ Google Business เป็นส่วนเสริม แต่ละช่องทางปรับโทนให้เข้ากัน"],
+        ["ถ่ายวิดีโอสั้นราคาเท่าไร", "วิดีโอสั้นถ่ายด้วย iPhone และตัดต่อให้เพจคุณ ฿9,900 ต่อคลิป ถ้าต้องการทีมโปรดักชันเต็มรูปแบบ ฿37,900 ต่อวันถ่าย 8 ชั่วโมง ไม่รวมนักแสดง สตูดิโอ และสถานที่"],
+      ],
+    },
+    en: {
+      name: "Content & ads",
+      title: "Monthly content, Facebook & TikTok ads, short-form video in Bangkok | Bebetter",
+      description: "Monthly content from ฿14,900: Thai captions in your voice, a design for every post, Facebook and TikTok ads, short-form video, graphics and motion. Nothing gets posted without your OK. Free 15-minute call.",
+      h1: "Content, ads and video that keep your page alive",
+      lead: "We plan your content, write Thai captions in your voice, design every post and schedule it. Add Facebook and TikTok ads, short-form video or a full production crew. Every post waits for your approval.",
+      who: ["Shop owners with no time to make content", "Brands that want regular posts in one consistent voice", "Businesses that want ads with creative made to match", "Shops that want short videos and real product photos"],
+      faq: [
+        ["How much is monthly content?", "Monthly content is ฿14,900 a month: planning, Thai captions, a design for every post and scheduled posting. With comment and inbox management on top, it's ฿18,900 a month."],
+        ["How are ads charged?", "18% of ad spend, with a minimum spend of ฿50,000. We plan and run the campaigns and make creative to match."],
+        ["Will anything get posted without me seeing it?", "No. Every post waits for your approval on a shared calendar, and the images use your real product photos, staged in your brand's style."],
+        ["Which channels do you post to?", "Facebook is in every plan. LINE OA, Instagram and Google Business are add-ons, each re-toned for that channel."],
+        ["How much is short-form video?", "Reels and TikToks shot on iPhone and edited for your page are ฿9,900 per video. A full production crew is ฿37,900 per 8-hour shoot day, with talent, studio and location separate."],
+      ],
+    },
+  },
+  {
+    pane: "p-pr", slug: "marketing-pr", topic: "pr", sticker: "#spark",
+    th: {
+      name: "การตลาด & PR",
+      title: "วางกลยุทธ์การสื่อสาร รับเขียนข่าว PR และจัดการ KOL อินฟลูเอนเซอร์ | Bebetter",
+      description: "วางกลยุทธ์การสื่อสาร เขียนข่าวประชาสัมพันธ์ บทความ PR คัดเลือกและดูแล KOL อินฟลูเอนเซอร์ และโปรดักชันไลฟ์สด ทำงานร่วมกับเอเจนซี่ PR พาร์ตเนอร์ เริ่ม ฿3,200 คุยฟรี 15 นาที",
+      h1: "วางกลยุทธ์ PR สื่อ และอินฟลูเอนเซอร์ ให้แบรนด์คุณถูกพูดถึง",
+      lead: "เริ่มจากวางตำแหน่งแบรนด์ ข้อความหลัก และแผนช่องทาง ก่อนปล่อยอะไรออกไป จากนั้นเขียนข่าวประชาสัมพันธ์และบทความ PR คัดเลือกและดูแล KOL และทำโปรดักชันไลฟ์สด ทำงานร่วมกับเอเจนซี่ PR พาร์ตเนอร์ของเรา",
+      who: ["แบรนด์ที่กำลังจะเปิดตัวสินค้าหรือบริการใหม่", "ธุรกิจที่อยากเป็นข่าวในสื่อที่ใช่", "แบรนด์ที่อยากทำงานกับ KOL และอินฟลูเอนเซอร์อย่างเป็นระบบ", "ทีมที่ต้องการข้อความภาษาไทยและอังกฤษที่อ่านเป็นธรรมชาติ"],
+      faq: [
+        ["วางกลยุทธ์การสื่อสารราคาเท่าไร", "เริ่มที่ ฿49,900 ครอบคลุมการวางตำแหน่งแบรนด์ ข้อความหลัก และแผนช่องทาง ก่อนเริ่มสื่อสารจริง"],
+        ["เขียนข่าวประชาสัมพันธ์ราคาเท่าไร", "ข่าวประชาสัมพันธ์ ฿8,900 ต่อชิ้น เขียนพร้อมส่งสื่อ ส่วนการกระจายข่าวเสนอราคาแยก บทความ PR หรือสกู๊ปที่เล่าเรื่องแบรนด์ยาวขึ้นก็ ฿8,900 ต่อชิ้น"],
+        ["จ้าง KOL อินฟลูเอนเซอร์คิดยังไง", "ค่าดูแล KOL ฿3,200 ต่อคน ครอบคลุมบรีฟ ประสานงาน และติดตามผล ไม่รวมค่าตัวครีเอเตอร์ ถ้าต้องการให้คัดเลือก KOL สำหรับแผน 6, 12 หรือ 18 เดือน เริ่ม ฿3,700 ต่อคน"],
+        ["ทำไลฟ์สดให้ได้ไหม", "ได้ ทีมงาน การติดตั้ง และการคุมรายการไลฟ์ ฿6,500 ต่อไลฟ์ ไม่รวมพิธีกร สตูดิโอ และสถานที่"],
+        ["ค่าใช้จ่ายบุคคลที่สามคิดยังไง", "งานนี้ทำร่วมกับเอเจนซี่ PR พาร์ตเนอร์ ค่าใช้จ่ายบุคคลที่สาม เช่น ค่าตัวครีเอเตอร์หรือค่ากระจายข่าว เสนอราคาแยกให้ชัดเจนก่อนเริ่มงาน"],
+      ],
+    },
+    en: {
+      name: "Marketing & PR",
+      title: "Communication strategy, press releases, KOL & influencer management | Bebetter",
+      description: "Communication strategy, press releases, PR features, KOL vetting and management, and live-stream production, delivered with our partner PR agency. From ฿3,200. Free 15-minute call.",
+      h1: "PR, press and influencers that get your brand talked about",
+      lead: "We start with positioning, key messages and a channel plan before anything goes out. Then press releases and PR features, KOL vetting and management, and live-stream production, delivered with our partner PR agency.",
+      who: ["Brands about to launch a product or service", "Businesses that want coverage in the right outlets", "Brands that want to work with KOLs and influencers properly", "Teams that need Thai and English copy that reads naturally"],
+      faq: [
+        ["How much is a communication strategy?", "From ฿49,900, covering positioning, key messages and a channel plan before anything goes out."],
+        ["How much is a press release?", "฿8,900 per piece, written and ready to send to media; distribution is quoted separately. A longer PR feature or scoop is also ฿8,900 per piece."],
+        ["How is KOL management charged?", "฿3,200 per person for briefing, coordination and follow-up; creator fees are separate. Vetting and shortlisting creators for a 6, 12 or 18 month plan starts at ฿3,700 per person."],
+        ["Can you run a live stream?", "Yes: crew, setup and run-of-show for ฿6,500 per stream. Host, studio and venue are separate."],
+        ["How are third-party costs handled?", "This work is delivered with our partner PR agency. Third-party costs, such as creator fees or distribution, are quoted separately and agreed before we start."],
+      ],
+    },
+  },
+];

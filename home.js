@@ -135,7 +135,9 @@ function polaroids() {
   });
   $$(".promise .art .fl").forEach((g, i) => gsap.to(g, { y: i % 2 ? -8 : -12, rotation: i % 3 ? 4 : -4, duration: 1.8 + (i % 4) * 0.35, repeat: -1, yoyo: true, ease: "sine.inOut" }));
   gsap.from(".promise .chip", { scale: 0, duration: 0.5, stagger: 0.12, ease: "back.out(2.5)", scrollTrigger: { trigger: ".promises", start: "top 50%" } });
-  gsap.from(".crafts li", { y: 40, opacity: 0, duration: 0.8, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".crafts", start: "top 85%" } });
+  gsap.from(".crafts li", { y: 60, opacity: 0, duration: 0.9, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".crafts ul", start: "top 85%" } });
+  gsap.from(".craft .stk", { scale: 0, rotation: -90, duration: 0.8, stagger: 0.12, delay: 0.3, ease: "back.out(2.4)", scrollTrigger: { trigger: ".crafts ul", start: "top 85%" } });
+  $$(".craft .stk").forEach((s, i) => gsap.to(s, { y: -6, rotation: i % 2 ? 8 : -8, duration: 1.8 + i * 0.3, repeat: -1, yoyo: true, ease: "sine.inOut" }));
 }
 
 /* ── 4. Services: stacked panels ──────────────────────── */

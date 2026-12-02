@@ -61,8 +61,8 @@ function cursorLabel(el) {
   const href = el.getAttribute("href") || "";
   if (/line\.me\//.test(href)) return "chat";
   if (href.startsWith("mailto:")) return "email";
-  if (/(^|\/)book\.html/.test(href)) return "book";
-  if (/(^|\/)(post|news)\.html/.test(href)) return "read";
+  if (/(^|\/)book(\.html)?([?#]|$)/.test(href)) return "book";       // book.html, /book, /en/book?topic=…
+  if (/(^|\/)(post\.html|news(\.html|\/|$))/.test(href)) return "read"; // post.html?p=, news.html, /news, /news/slug
   if (/^https?:\/\//.test(href)) return "visit";
   if (href === "#contact") return "contact";
   return "open";

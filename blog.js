@@ -11,7 +11,10 @@ const local = (p) => (LANG === "th" && p.th ? { ...p, ...p.th, link: { ...p.link
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // Dated posts newest first; undated ones after them.
 const sorted = POSTS.filter((p) => !p.hidden).map(local).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-const url = (p) => `post.html?p=${p.slug}`;
+// Built pages live at /news/<slug> (Thai) and /en/news/<slug>; the source files use post.html?p=.
+const BASE = document.documentElement.dataset.base; // "/" or "/en/" on built pages
+const url = (p) => (BASE ? `${BASE}news/${p.slug}` : `post.html?p=${p.slug}`);
+const newsUrl = () => (BASE ? `${BASE}news` : "news.html");
 
 function coverHTML(p, extra = "") {
   const c = p.cover;
@@ -38,22 +41,29 @@ function cardHTML(p, i) {
 }
 
 /* ── News index ────────────────────────────────────────── */
-function newsPage() {
+/* HTML for the news index; also used by tools/build.js to pre-render the page */
+function newsHTML() {
   const [lead, ...rest] = sorted;
-  $(".feature").innerHTML = `
-    <a class="cover-link" href="${url(lead)}" data-cursor="read"><span class="tstk new">${tr("new!")}</span>${featureCover(lead)}</a>
-    <div>${metaHTML(lead)}<h2 class="heavy">${esc(lead.title)}</h2><p>${esc(lead.excerpt)}</p>
-      <a class="read" href="${url(lead)}">${tr("Read the story")} <i aria-hidden="true">→</i></a></div>`;
-  const grid = $(".grid");
-  grid.innerHTML = rest.map(cardHTML).join("") + `<p class="empty" hidden>${tr("Nothing here yet.")}</p>`;
-
-  // filter chips
   const kinds = { all: rest.length };
   rest.forEach((p) => (kinds[p.kind] = (kinds[p.kind] || 0) + 1));
   const names = { all: "all", product: "products", guide: "guides", free: "free stuff", studio: "studio notes" };
-  const chips = $(".chips");
-  chips.innerHTML = Object.keys(names).filter((k) => kinds[k]).map((k) =>
-    `<button class="chip-btn" aria-pressed="${k === "all"}" data-k="${k}">${tr(names[k])}<span>${kinds[k]}</span></button>`).join("");
+  return {
+    feature: `
+    <a class="cover-link" href="${url(lead)}" data-cursor="read"><span class="tstk new">${tr("new!")}</span>${featureCover(lead)}</a>
+    <div>${metaHTML(lead)}<h2 class="heavy">${esc(lead.title)}</h2><p>${esc(lead.excerpt)}</p>
+      <a class="read" href="${url(lead)}">${tr("Read the story")} <i aria-hidden="true">→</i></a></div>`,
+    grid: rest.map(cardHTML).join("") + `<p class="empty" hidden>${tr("Nothing here yet.")}</p>`,
+    chips: Object.keys(names).filter((k) => kinds[k]).map((k) =>
+      `<button class="chip-btn" aria-pressed="${k === "all"}" data-k="${k}">${tr(names[k])}<span>${kinds[k]}</span></button>`).join(""),
+  };
+}
+
+function newsPage() {
+  const grid = $(".grid"), chips = $(".chips");
+  if (!grid.children.length) { // source page: build it here (built pages already carry it)
+    const h = newsHTML();
+    $(".feature").innerHTML = h.feature; grid.innerHTML = h.grid; chips.innerHTML = h.chips;
+  }
   chips.addEventListener("click", (e) => {
     const b = e.target.closest(".chip-btn");
     if (!b) return;
@@ -85,23 +95,31 @@ function newsPage() {
 }
 
 /* ── Article ───────────────────────────────────────────── */
-function postPage() {
-  const slug = new URLSearchParams(location.search).get("p");
-  const p = sorted.find((x) => x.slug === slug) || sorted[0];
-  document.title = `${p.title.split(" — ")[0]} · Bebetter`;
-  const main = $("main");
-  main.style.setProperty("--tint", p.tint);
+/* HTML for one article; also used by tools/build.js */
+function postHTML(p) {
   const stickers = ["#heart", "#spark", "#smiley", "#bolt"];
-  $(".art-head").innerHTML = `
-    <a class="back" href="news.html" data-cursor="back">${tr("← all news")}</a>
+  return {
+    head: `
+    <a class="back" href="${newsUrl()}" data-cursor="back">${tr("← all news")}</a>
     ${metaHTML(p)}
     <h1 class="heavy">${esc(p.title)}</h1>
-    <p class="lede">${esc(p.excerpt)}</p>`;
-  $(".art-cover").innerHTML = coverHTML(p, p.cover.img && /poster|-card\./.test(p.cover.img) ? "poster" : "") +
-    `<span class="stk" aria-hidden="true"><svg style="fill:var(--orange)"><use href="${stickers[POSTS.findIndex((x) => x.slug === p.slug) % stickers.length]}"/></svg></span>`;
-  $(".prose").innerHTML = p.html + `<p class="art-cta"><a class="read" href="${p.link.href}">${esc(p.link.label)} <i aria-hidden="true">→</i></a></p>`;
-  const others = sorted.filter((x) => x !== p).slice(0, 3);
-  $(".more .grid").innerHTML = others.map(cardHTML).join("");
+    <p class="lede">${esc(p.excerpt)}</p>`,
+    cover: coverHTML(p, p.cover.img && /poster|-card\./.test(p.cover.img) ? "poster" : "") +
+      `<span class="stk" aria-hidden="true"><svg style="fill:var(--orange)"><use href="${stickers[POSTS.findIndex((x) => x.slug === p.slug) % stickers.length]}"/></svg></span>`,
+    prose: p.html + `<p class="art-cta"><a class="read" href="${p.link.href}">${esc(p.link.label)} <i aria-hidden="true">→</i></a></p>`,
+    more: sorted.filter((x) => x.slug !== p.slug).slice(0, 3).map(cardHTML).join(""),
+  };
+}
+
+function postPage() {
+  const slug = document.body.dataset.slug || new URLSearchParams(location.search).get("p");
+  const p = sorted.find((x) => x.slug === slug) || sorted[0];
+  $("main").style.setProperty("--tint", p.tint);
+  if (!$(".prose").children.length) { // source page: build it here (built pages already carry it)
+    document.title = `${p.title.split(" — ")[0]} · Bebetter`;
+    const h = postHTML(p);
+    $(".art-head").innerHTML = h.head; $(".art-cover").innerHTML = h.cover; $(".prose").innerHTML = h.prose; $(".more .grid").innerHTML = h.more;
+  }
 
   // share
   const share = $(".share");
@@ -135,4 +153,4 @@ function bandFx() {
   $$(".band .stk").forEach((s) => gsap.to(s, { y: -10, rotation: gsap.utils.random(-14, 14), duration: gsap.utils.random(1.8, 2.6), repeat: -1, yoyo: true, ease: "sine.inOut" }));
 }
 
-boot(document.body.dataset.page === "post" ? postPage : newsPage);
+if (typeof boot === "function") boot(document.body.dataset.page === "post" ? postPage : newsPage);

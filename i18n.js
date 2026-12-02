@@ -3,7 +3,11 @@
    label whose English text appears in TH below is swapped before the motion
    layer runs, and JS-built copy goes through tr(). Missing entries simply stay
    in English. Load this before core.js. */
+// Built pages (tools/build.js) are already in their language: <html data-lang="th"> wins,
+// and data-alt points at the same page in the other language.
+const PREBUILT = !!document.documentElement.dataset.lang;
 const LANG = (() => {
+  if (PREBUILT) return document.documentElement.dataset.lang;
   const q = new URLSearchParams(location.search).get("lang");
   if (q === "th" || q === "en") {
     try { localStorage.setItem("bb-lang", q); } catch { /* private mode: the ?lang param still works */ }
@@ -297,6 +301,7 @@ const TH = {
   "open": "เปิด",
 
   // booking page
+  "see details & FAQ": "ดูรายละเอียดและคำถามที่พบบ่อย",
   "your booking code": "รหัสนัดของคุณ",
   "Send it to our LINE to get your booking card there. On a computer? Just type it into our LINE chat on your phone.": "ส่งรหัสนี้ใน LINE ของเรา แล้วรับบัตรนัดในแชต ถ้าจองบนคอม พิมพ์รหัสนี้ในแชต LINE บนมือถือได้เลย",
   "get my card on LINE": "รับบัตรนัดใน LINE",
@@ -454,7 +459,7 @@ const TH = {
 
 const tr = (en) => (LANG === "th" && TH[en] != null ? TH[en] : en);
 
-if (LANG === "th") {
+if (LANG === "th" && !PREBUILT) { // built pages already carry their Thai
   // text nodes, keeping the whitespace around them
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement.closest("script, style") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
@@ -478,6 +483,8 @@ document.querySelectorAll(".lang-switch button").forEach((b) => {
   b.setAttribute("aria-pressed", b.dataset.lang === LANG);
   b.addEventListener("click", () => {
     if (b.dataset.lang === LANG) return;
+    const alt = document.documentElement.dataset.alt; // built pages: the same page in the other language
+    if (alt) { try { localStorage.setItem("bb-lang", b.dataset.lang); } catch { /* ignore */ } location.href = alt + location.hash; return; }
     const u = new URL(location.href);
     u.searchParams.set("lang", b.dataset.lang);
     location.href = u.toString();
