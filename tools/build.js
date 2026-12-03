@@ -258,6 +258,7 @@ for (const lang of LANGS) {
         { "@type": "BlogPosting", headline: p.title, description: p.excerpt, image: SITE + image, inLanguage: lang, url: abs(url),
           ...(p.date && { datePublished: p.date, dateModified: p.date }), author: { "@id": ORG_ID }, publisher: { "@id": ORG_ID }, mainEntityOfPage: abs(url) },
         crumbs([[T[lang].home, homeUrl(lang)], [T[lang].news, `${base(lang)}news`], [p.title.split(" — ")[0], url]]),
+        ...(p.faq ? [faqLD(p.faq)] : []), // posts with a Q&A section: answers AI assistants can quote
       ],
     }, (h) => h
       .replace('<body data-page="post">', `<body data-page="post" data-slug="${p.slug}">`)

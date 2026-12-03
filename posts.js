@@ -5,6 +5,65 @@
    date carry `date: null`. Each post's `th` block holds its Thai version. */
 const POSTS = [
   {
+    slug: "rich-menu",
+    th: {
+      label: "คู่มือ",
+      title: "ริชเมนู LINE OA คืออะไร ควรมีปุ่มอะไรบ้าง และทำราคาเท่าไร",
+      excerpt: "ริชเมนูคือเมนูรูปภาพใต้ช่องแชต LINE OA ที่พาลูกค้าไปถูกที่ในแตะเดียว มาดูว่าร้านควรใส่ปุ่มอะไร ออกแบบยังไงให้คนกด และค่าทำเท่าไร",
+      link: "ดูบริการ LINE OA",
+      faq: [["ทำริชเมนู LINE ราคาเท่าไร", "ที่ Bebetter ริชเมนูอย่างเดียว ฿1,290 ต่อชุด ร้านค้าบน LINE OA พร้อมริชเมนู ฿3,900 จ่ายครั้งเดียว ส่วน AI Rich Menu Pro ฿6,900 และหน้าเพิ่มหน้าละ ฿1,900"], ["ริชเมนูกับข้อความตอบกลับอัตโนมัติต่างกันยังไง", "ข้อความตอบกลับอัตโนมัติทำงานเมื่อลูกค้าพิมพ์มาก่อน ส่วนริชเมนูอยู่ตรงหน้าลูกค้าตั้งแต่เปิดแชต แตะได้เลยโดยไม่ต้องพิมพ์ ใช้คู่กันได้ผลดีที่สุด"], ["ต้องมีร้านค้าบน LINE OA ก่อนไหม", "ไม่จำเป็น ริชเมนูใส่ใน LINE OA ที่มีอยู่แล้วได้เลย ถ้ายังไม่ได้ตั้งค่าร้านค้า มีแพ็กเกจร้านค้าพร้อมริชเมนู ฿3,900"], ["เปลี่ยนรูปหรือปุ่มทีหลังได้ไหม", "ได้ ริชเมนูเปลี่ยนได้ตลอดใน LINE Official Account Manager เช่น เปลี่ยนตามโปรโมชันแต่ละเดือน"]],
+      html: `<p>ลูกค้าคนไทยทักร้านทาง LINE ก่อนช่องทางอื่นเสมอ แต่ถ้าเปิดแชตมาแล้วเจอแค่ช่องพิมพ์ข้อความ ลูกค้าต้องพิมพ์ถามเองทุกเรื่อง และแอดมินก็ต้องตอบคำถามเดิมซ้ำทั้งวัน <strong>ริชเมนู (Rich Menu)</strong> แก้ตรงนี้ได้ด้วยเมนูรูปภาพที่ลูกค้าแตะแล้วไปถูกที่ทันที</p>
+<h2>ริชเมนู LINE คืออะไร</h2>
+<p>ริชเมนูคือแผงรูปภาพด้านล่างของห้องแชต LINE Official Account แบ่งเป็นช่องที่กดได้ แต่ละช่องทำงานต่างกัน เช่น เปิดหน้าเว็บ ส่งข้อความให้อัตโนมัติ หรือสลับไปเมนูหน้าอื่น ลูกค้าเห็นทันทีที่เปิดแชต ไม่ต้องพิมพ์อะไรเลย</p>
+<h2>ร้านควรมีปุ่มอะไรบ้าง</h2>
+<p>ไม่มีสูตรเดียวที่ใช้ได้กับทุกร้าน แต่ปุ่มที่ดีมักมาจากคำถามที่แอดมินโดนถามบ่อยที่สุด ปุ่มที่ร้านส่วนใหญ่ควรมี:</p>
+<ul><li><strong>สินค้าหรือเมนู</strong>: พาไปหน้าร้าน แค็ตตาล็อก หรือร้านค้าบน LINE OA</li><li><strong>สั่งซื้อหรือจอง</strong>: ทางลัดสู่การปิดการขาย</li><li><strong>โปรโมชัน</strong>: ของใหม่หรือส่วนลดเดือนนี้</li><li><strong>ราคาและค่าส่ง</strong>: คำถามที่ร้านส่วนใหญ่โดนถามบ่อยที่สุด</li><li><strong>ที่ตั้งและเวลาเปิด</strong>: แผนที่และเบอร์โทร</li><li><strong>คุยกับแอดมิน</strong>: สำหรับเรื่องที่เมนูตอบไม่ได้</li></ul>
+<blockquote><p>ปุ่มที่ดีที่สุด คือคำถามที่แอดมินตอบซ้ำทุกวัน</p></blockquote>
+<h2>ออกแบบยังไงให้คนกด</h2>
+<ul><li><strong>ปุ่มน้อยแต่ชัด</strong>: 3–6 ปุ่มอ่านง่ายกว่าการยัดทุกอย่างลงไป</li><li><strong>ใช้คำที่ลูกค้าใช้</strong>: "สั่งเลย" หรือ "ดูราคา" เข้าใจง่ายกว่าคำทางการ</li><li><strong>ปุ่มสำคัญที่สุดต้องเด่นที่สุด</strong>: ให้ปุ่มที่พาไปขายใหญ่กว่าปุ่มอื่น</li><li><strong>ใช้สีและฟอนต์ของแบรนด์</strong>: ให้เมนูดูเป็นร้านเดียวกับเพจและหน้าร้าน</li><li><strong>เปลี่ยนตามช่วงเวลา</strong>: เมนูช่วงโปรไม่จำเป็นต้องเหมือนเมนูปกติ</li></ul>
+<h2>ริชเมนูธรรมดา กับ AI Rich Menu Pro</h2>
+<p>ริชเมนูธรรมดาพาลูกค้าไปยังจุดที่ตั้งไว้ เหมาะกับร้านที่คำถามไม่ซับซ้อน ส่วน <strong>AI Rich Menu Pro</strong> เป็นเมนูหลายหน้าที่พาลูกค้าไปเจอคำตอบที่ถูกต้อง เหมาะกับร้านที่มีสินค้าหรือบริการหลายแบบ และอยากให้ลูกค้าหาคำตอบเองได้ก่อนถึงมือแอดมิน ถ้าอยากให้ตอบคำถามและช่วยปิดการขายได้ด้วย ใช้คู่กับ<strong>บอทแอดมิน</strong>ที่ตอบด้วยน้ำเสียงแบรนด์คุณ</p>
+<h2>ทำริชเมนู LINE ราคาเท่าไร</h2>
+<p>ราคาของ Bebetter:</p>
+<ul><li><strong>ริชเมนูอย่างเดียว</strong>: ฿1,290 ต่อชุด</li><li><strong>ร้านค้าบน LINE OA พร้อมริชเมนู</strong>: ฿3,900 จ่ายครั้งเดียว</li><li><strong>AI Rich Menu Pro</strong>: ฿6,900 หน้าเพิ่มหน้าละ ฿1,900</li><li><strong>บอทแอดมิน</strong> ตอบคำถามและช่วยปิดการขาย: วางขอบเขตตามงบ</li></ul>
+<p>ดูรายละเอียดทั้งหมดได้ที่ <a href="services/line-oa.html">บริการ LINE OA</a> หรือ <a href="book.html?topic=line">จองคุยฟรี 15 นาที</a> เล่าให้เราฟังว่าลูกค้าถามอะไรบ่อย แล้วเราออกแบบเมนูให้ตรงกับร้านคุณ</p>
+<h2>คำถามที่พบบ่อย</h2>
+<h3>ทำริชเมนู LINE ราคาเท่าไร</h3><p>ที่ Bebetter ริชเมนูอย่างเดียว ฿1,290 ต่อชุด ร้านค้าบน LINE OA พร้อมริชเมนู ฿3,900 จ่ายครั้งเดียว ส่วน AI Rich Menu Pro ฿6,900 และหน้าเพิ่มหน้าละ ฿1,900</p><h3>ริชเมนูกับข้อความตอบกลับอัตโนมัติต่างกันยังไง</h3><p>ข้อความตอบกลับอัตโนมัติทำงานเมื่อลูกค้าพิมพ์มาก่อน ส่วนริชเมนูอยู่ตรงหน้าลูกค้าตั้งแต่เปิดแชต แตะได้เลยโดยไม่ต้องพิมพ์ ใช้คู่กันได้ผลดีที่สุด</p><h3>ต้องมีร้านค้าบน LINE OA ก่อนไหม</h3><p>ไม่จำเป็น ริชเมนูใส่ใน LINE OA ที่มีอยู่แล้วได้เลย ถ้ายังไม่ได้ตั้งค่าร้านค้า มีแพ็กเกจร้านค้าพร้อมริชเมนู ฿3,900</p><h3>เปลี่ยนรูปหรือปุ่มทีหลังได้ไหม</h3><p>ได้ ริชเมนูเปลี่ยนได้ตลอดใน LINE Official Account Manager เช่น เปลี่ยนตามโปรโมชันแต่ละเดือน</p>`,
+    },
+    kind: "guide",
+    label: "guide",
+    date: "2026-12-03",
+    title: "What is a LINE rich menu, which buttons should it have, and what does it cost?",
+    excerpt: "A rich menu is the picture menu under a LINE OA chat that gets customers to the right place in one tap. Which buttons a shop needs, how to design one people tap, and what it costs.",
+    cover: {
+      img: "assets/projects/line-poster.jpg",
+      bg: "#f8f5ec",
+    },
+    tint: "#d4ff94",
+    link: {
+      href: "services/line-oa.html",
+      label: "See the LINE OA service",
+    },
+    faq: [["How much does a LINE rich menu cost?", "At Bebetter a rich menu on its own is ฿1,290 per set, a LINE OA storefront with a rich menu is ฿3,900 one time, and AI Rich Menu Pro is ฿6,900 with extra pages at ฿1,900 each."], ["How is a rich menu different from auto-replies?", "Auto-replies only answer once a customer has typed something. A rich menu is in front of the customer the moment the chat opens, ready to tap. They work best together."], ["Do I need a LINE OA storefront first?", "No. A rich menu goes on the LINE OA you already have. If you haven't set up a storefront yet, the storefront-plus-rich-menu package is ฿3,900."], ["Can I change the picture or buttons later?", "Yes. A rich menu can be changed any time in LINE Official Account Manager, for example to match each month's promotion."]],
+    html: `<p>Thai customers message a shop on LINE before anywhere else. But if all they see is a text box, they have to type every question, and your admin answers the same ones all day. A <strong>rich menu</strong> fixes that: a picture menu customers tap to get straight to the right place.</p>
+<h2>What is a LINE rich menu?</h2>
+<p>A rich menu is the picture panel at the bottom of a LINE Official Account chat, split into tappable areas. Each area does something different: open a web page, send a message automatically, or switch to another menu page. Customers see it the moment they open the chat, without typing a thing.</p>
+<h2>Which buttons should a shop have?</h2>
+<p>There's no one recipe, but good buttons usually come from the questions your admin gets asked most. Most shops want:</p>
+<ul><li><strong>Products or menu</strong>: the shop, a catalog or your LINE OA storefront</li><li><strong>Order or book</strong>: the shortcut to a sale</li><li><strong>Promotions</strong>: what's new or on offer this month</li><li><strong>Prices and delivery</strong>: the question most shops get asked most</li><li><strong>Location and hours</strong>: a map and a phone number</li><li><strong>Talk to an admin</strong>: for anything the menu can't answer</li></ul>
+<blockquote><p>The best button is the question your admin answers every day.</p></blockquote>
+<h2>How to design one people actually tap</h2>
+<ul><li><strong>Fewer, clearer buttons</strong>: 3–6 read better than cramming everything in</li><li><strong>Use your customers' words</strong>: "Order now" or "See prices" beats formal labels</li><li><strong>Make the most important button the biggest</strong>: the one that leads to a sale</li><li><strong>Use your brand's colours and fonts</strong>: so the menu looks like the same shop as your page</li><li><strong>Change it with the season</strong>: a promo menu doesn't have to match the everyday one</li></ul>
+<h2>A standard rich menu vs AI Rich Menu Pro</h2>
+<p>A standard rich menu sends customers to the places you set, which suits shops with simple questions. <strong>AI Rich Menu Pro</strong> is a multi-page menu that routes customers to the right answer, which suits shops with many products or services that want customers to find answers before reaching an admin. To answer questions and help close sales too, pair it with a <strong>Bot Admin</strong> that replies in your brand's tone.</p>
+<h2>How much does a LINE rich menu cost?</h2>
+<p>Bebetter's prices:</p>
+<ul><li><strong>A rich menu on its own</strong>: ฿1,290 per set</li><li><strong>LINE OA storefront with a rich menu</strong>: ฿3,900, one time</li><li><strong>AI Rich Menu Pro</strong>: ฿6,900, extra pages ฿1,900 each</li><li><strong>Bot Admin</strong> that answers questions and helps close sales: scoped to your budget</li></ul>
+<p>See everything on the <a href="services/line-oa.html">LINE OA service page</a>, or <a href="book.html?topic=line">book a free 15-minute call</a>: tell us what customers ask most and we'll design a menu around your shop.</p>
+<h2>Questions people ask</h2>
+<h3>How much does a LINE rich menu cost?</h3><p>At Bebetter a rich menu on its own is ฿1,290 per set, a LINE OA storefront with a rich menu is ฿3,900 one time, and AI Rich Menu Pro is ฿6,900 with extra pages at ฿1,900 each.</p><h3>How is a rich menu different from auto-replies?</h3><p>Auto-replies only answer once a customer has typed something. A rich menu is in front of the customer the moment the chat opens, ready to tap. They work best together.</p><h3>Do I need a LINE OA storefront first?</h3><p>No. A rich menu goes on the LINE OA you already have. If you haven't set up a storefront yet, the storefront-plus-rich-menu package is ฿3,900.</p><h3>Can I change the picture or buttons later?</h3><p>Yes. A rich menu can be changed any time in LINE Official Account Manager, for example to match each month's promotion.</p>`,
+  },
+  {
     slug: "bkkflood",
     th: {
       label: "เปิดตัวผลิตภัณฑ์",
