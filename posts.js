@@ -36,7 +36,8 @@ const POSTS = [
     title: "What is a LINE rich menu, which buttons should it have, and what does it cost?",
     excerpt: "A rich menu is the picture menu under a LINE OA chat that gets customers to the right place in one tap. Which buttons a shop needs, how to design one people tap, and what it costs.",
     cover: {
-      img: "assets/projects/line-poster.jpg",
+      img: "assets/projects/richmenu-poster.jpg",
+      wide: "assets/projects/richmenu-wide.jpg",
       bg: "#f8f5ec",
     },
     tint: "#d4ff94",
