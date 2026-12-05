@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /* Bebetter site build → dist/   (no dependencies; Vercel runs `node tools/build.js`)
 
-   The source pages (index.html, news.html, post.html, book.html) stay exactly as we edit
+   The source pages (index.html, news.html, post.html, book.html, assistant.html) stay exactly as we edit
    them: English text that i18n.js swaps to Thai in the browser. That's invisible to search
    engines, so this script writes real pages instead:
 
      /                    Thai home          /en              English home
      /news, /news/<slug>  Thai news + posts  /en/news, …      English
      /book                Thai booking       /en/book
+     /assistant           Thai AI assistant  /en/assistant
      /services/<slug>     Thai service pages /en/services/<slug>
      sitemap.xml · robots.txt · llms.txt
 
@@ -24,6 +25,7 @@ const SITE = "https://www.bebetter-th.com";
 const LINE_URL = "https://line.me/R/ti/p/@423lcwcr";
 const EMAIL = "bebetter.th.official@gmail.com";
 const SERVICES = require("./services.js");
+const { decode, strip, servicePanes } = require("./service-panes.js");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const LANGS = ["th", "en"];
 const homeUrl = (lang) => (lang === "th" ? "/" : "/en");
@@ -31,14 +33,8 @@ const base = (lang) => (lang === "th" ? "/" : "/en/");
 const abs = (p) => SITE + (p === "/" ? "/" : p);
 
 /* ── HTML helpers ─────────────────────────────────────── */
-const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: "\u00a0" };
-const decode = (s) => s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) => {
-  if (e[0] === "#") return String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1));
-  return ENT[e.toLowerCase()] ?? m;
-});
 const encText = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const encAttr = (s) => encText(s).replace(/"/g, "&quot;");
-const strip = (h) => decode(h.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 
 /* Same swap as i18n.js does in the browser: whole text nodes, plus aria-label and alt. */
 function translate(html, TH) {
@@ -62,6 +58,7 @@ function rewriteLinks(html, lang) {
     if ((m = u.match(/^index\.html(#.*)?$/))) return homeUrl(lang) + (m[1] || "");
     if ((m = u.match(/^news\.html(#.*)?$/))) return base(lang) + "news" + (m[1] || "");
     if ((m = u.match(/^book\.html(\?[^#]*)?(#.*)?$/))) return base(lang) + "book" + (m[1] || "") + (m[2] || "");
+    if (u === "assistant.html") return base(lang) + "assistant";
     if ((m = u.match(/^post\.html\?p=([a-z0-9-]+)/))) return base(lang) + "news/" + m[1];
     if ((m = u.match(/^services\/([a-z0-9-]+)\.html(#.*)?$/))) return base(lang) + "services/" + m[1] + (m[2] || "");
     return "/" + u; // assets, css, js: one shared copy at the root
@@ -84,7 +81,7 @@ const B = { th: browserBits("th"), en: browserBits("en") };
 const TH = B.th.TH;
 
 /* ── shared page chrome, taken from the source pages ─────── */
-const SRC = { home: read("index.html"), news: read("news.html"), post: read("post.html"), book: read("book.html") };
+const SRC = { home: read("index.html"), news: read("news.html"), post: read("post.html"), book: read("book.html"), assistant: read("assistant.html") };
 const pick = (html, re) => (html.match(re) || [])[0] || "";
 const CHROME = {
   head: pick(SRC.book, /<head>[\s\S]*?<\/head>/),
@@ -97,22 +94,7 @@ const CHROME = {
 const assetVersion = (pick(SRC.home, /styles\.css\?v=([0-9a-z]+)/).match(/v=([0-9a-z]+)/) || [])[1] || "1";
 
 /* ── services, straight from the home page panels ──────── */
-function panes() {
-  const out = {};
-  for (const m of SRC.home.matchAll(/<article class="pane (p-[a-z]+)"[\s\S]*?<\/article>/g)) {
-    const a = m[0];
-    out[m[1]] = {
-      html: a,
-      title: strip(pick(a, /<h3>[\s\S]*?<\/h3>/)),
-      pitch: strip(pick(a, /<p class="pane-pitch">[\s\S]*?<\/p>/)),
-      offers: [...a.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
-        name: strip(pick(li, /<b>[\s\S]*?<\/b>/)), detail: strip(pick(li, /<span>[\s\S]*?<\/span>/)), price: strip(pick(li, /<span class="o-price">[\s\S]*?<\/span>/)),
-      })),
-    };
-  }
-  return out;
-}
-const PANES = panes();
+const PANES = servicePanes(SRC.home);
 const tTH = (s) => (TH[s] != null ? TH[s] : s);
 const loc = (lang, s) => (lang === "th" ? tTH(s) : s);
 
@@ -148,6 +130,8 @@ const T = {
     newsDesc: "เปิดตัวผลิตภัณฑ์ คู่มือ LINE OA, SEO และ AEO และของแจกฟรีจากทีม Bebetter ในกรุงเทพฯ",
     bookTitle: "จองคุยฟรี 15 นาที ทาง Google Meet · Bebetter",
     bookDesc: "เลือกวันและเวลาคุยกับทีม Bebetter ฟรี 15 นาทีทาง Google Meet เล่าปัญหาให้ฟัง แล้วรับวิธีแก้และราคาภายใน 3 วัน",
+    assistantTitle: "ผู้ช่วย AI ของ Bebetter · แนะนำวิธีแก้ปัญหาธุรกิจ",
+    assistantDesc: "เล่าปัญหาธุรกิจให้ผู้ช่วย Bebetter ฟัง แล้วรับคำแนะนำเกี่ยวกับโปรดักต์หรือบริการที่เหมาะกับคุณ",
     home: "หน้าแรก", news: "ข่าวสาร", services: "บริการ", locale: "th_TH",
   },
   en: {
@@ -157,6 +141,8 @@ const T = {
     newsDesc: "Product launches, guides to LINE OA, SEO and AEO, and free kits from the Bebetter team in Bangkok.",
     bookTitle: "Book a free 15-minute Google Meet call · Bebetter",
     bookDesc: "Pick a day and a time for a free 15-minute call with Bebetter. Tell us what's slowing you down; get a solution and a price within 3 days.",
+    assistantTitle: "Bebetter AI Assistant · Find a starting point for your business",
+    assistantDesc: "Tell Bebetter Assistant what's slowing your business down and find a Bebetter product or service that fits.",
     home: "Home", news: "News", services: "Services", locale: "en_US",
   },
 };
@@ -279,6 +265,26 @@ for (const lang of LANGS) {
     ld: [crumbs([[T[lang].home, homeUrl(lang)], [lang === "th" ? "จองคุย" : "Book a call", url]])] }));
 }
 pages.push({ th: "/book", en: "/en/book" });
+
+/* assistant */
+const assistantHeader = pick(SRC.home, /<header class="hdr">[\s\S]*?<\/header>/)
+  .replace('href="#work"', 'href="index.html#work"')
+  .replace('href="#top"', 'href="index.html"')
+  .replace('aria-label="Be Better, back to top"', 'aria-label="Be Better home"');
+const assistantMotion = `${CHROME.libs}\n${pick(SRC.home, /<script src="core\.js[^\"]*"><\/script>/)}`
+  .replace(/<script src=/g, '<script defer src=');
+const assistantSource = SRC.assistant
+  .replace('<!-- Shared site navigation -->', `${CHROME.sprites}\n${CHROME.cursor}\n${assistantHeader}`)
+  .replace('<!-- Shared navigation scripts -->', assistantMotion);
+for (const lang of LANGS) {
+  const url = `${base(lang)}assistant`, alt = `${base(lang === "th" ? "en" : "th")}assistant`;
+  const label = loc(lang, "Bebetter Assistant");
+  out(url, page(assistantSource, lang, {
+    url, alt, title: T[lang].assistantTitle, description: T[lang].assistantDesc,
+    ld: [crumbs([[T[lang].home, homeUrl(lang)], [label, url]])],
+  }));
+}
+pages.push({ th: "/assistant", en: "/en/assistant" });
 
 /* service pages */
 const L = {

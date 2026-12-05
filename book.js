@@ -181,7 +181,16 @@ function book() {
     $("#bk-name").focus({ preventScroll: true });
   };
   $(".bk-back").onclick = () => show("pick");
-  $("#bk-note").placeholder = tr("e.g. we sell on Facebook and want a LINE OA shop");
+  const note = $("#bk-note");
+  note.placeholder = tr("e.g. we sell on Facebook and want a LINE OA shop");
+  const handoff = new URLSearchParams(location.hash.slice(1));
+  if (handoff.has("assistant-note")) {
+    note.value = handoff.get("assistant-note").trim().slice(0, note.maxLength);
+    handoff.delete("assistant-note");
+    const url = new URL(location.href);
+    url.hash = handoff.toString();
+    history.replaceState(history.state, "", url);
+  }
 
   // topic chips
   const topicBox = $(".bk-topics");

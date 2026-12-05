@@ -181,10 +181,12 @@ function footer() {
 function boot(pageInit, { ownIntro = false } = {}) {
   Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     if (!ownIntro && !reduce) navIntro();
-    pageInit();
-    reveals();
-    drawings();
-    footer();
+    if (pageInit) {
+      pageInit();
+      reveals();
+      drawings();
+      footer();
+    }
     headerTheme();
     nav();
     cursor();

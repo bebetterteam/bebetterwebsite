@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bebetter Assistant</title>
+  <meta name="description" content="Tell Bebetter Assistant what’s slowing your business down and find a product or service that fits." />
+  <link rel="icon" href="assets/logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Montserrat:wght@800&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Noto+Serif+Thai:wght@500;600&family=Public+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261205a" />
+  <link rel="stylesheet" href="assistant.css?v=20261205g" />
+  <script src="i18n.js?v=20261205c" defer></script>
+  <!-- Shared navigation scripts -->
+  <script src="assistant.js?v=20261205g" defer></script>
+</head>
+<body data-page="assistant">
+  <div class="bb-page" id="bebetter-chat">
+    <!-- Shared site navigation -->
+
+    <main class="bb-workspace">
+      <div class="hero-media bb-backdrop" aria-hidden="true">
+        <img class="bb-object bb-object-orange" src="assets/3d/orange-pyramid.png" alt="" />
+        <img class="bb-object bb-object-star" src="assets/3d/turquoise-star.png" alt="" />
+        <img class="bb-object bb-object-purple" src="assets/3d/purple-sphere.png" alt="" />
+        <img class="bb-object bb-object-yellow" src="assets/3d/yellow-cube.png" alt="" />
+        <div class="hero-shade"></div>
+      </div>
+      <div class="bb-chat-bar" hidden>
+        <span>Bebetter Assistant</span>
+        <button class="bb-reset" type="button"><span aria-hidden="true">＋</span> New chat</button>
+      </div>
+      <section class="bb-intro" aria-labelledby="bb-chat-title">
+        <h1 class="heavy" id="bb-chat-title">
+          <span class="bb-title-line">Where is your business</span>
+          <span class="draw-wrap serif">getting stuck?<svg class="under" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14C69 7 147 9 196 13C144 15 68 19 37 20" /></svg></span>
+        </h1>
+        <p>Tell us what’s going on and Bebetter Assistant will suggest where to start.</p>
+      </section>
+
+      <div class="bb-thread" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text"></div>
+      <p class="sr-only bb-status" role="status"></p>
+
+      <div class="bb-dock">
+        <form class="bb-composer" aria-label="Send a message">
+          <label class="sr-only" for="bb-chat-problem">Describe your business problem</label>
+          <textarea id="bb-chat-problem" rows="2" maxlength="500" data-lenis-prevent required></textarea>
+          <button class="bb-send" type="submit" aria-label="Send message"><span class="bb-send-arrow" aria-hidden="true">↑</span><span class="bb-stop-icon" aria-hidden="true" hidden></span></button>
+        </form>
+        <div class="bb-examples bb-prompts" role="group" aria-label="Example problems">
+          <button class="bb-chip" type="button" data-example="replies">Answering the same questions <span aria-hidden="true">↗</span></button>
+          <button class="bb-chip" type="button" data-example="search">Customers can’t find my shop <span aria-hidden="true">↗</span></button>
+          <button class="bb-chip" type="button" data-example="links">Shop links are scattered <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="bb-mode">Responses by Bebetter AI</p>
+        <noscript><p class="bb-mode"><a href="book.html">Book a free 15-minute call</a></p></noscript>
+      </div>
+    </main>
+
+    <template class="bb-match-template">
+      <article class="bb-result">
+        <div class="bb-result-layout">
+          <div class="bb-result-main">
+            <div class="bb-offer">
+              <div class="bb-offer-name">
+                <span class="bb-offer-icon" aria-hidden="true">✦</span>
+                <div>
+                  <p class="bb-caption">A place to start</p>
+                  <h2></h2>
+                </div>
+              </div>
+              <dl class="bb-pricing" hidden>
+                <dt>Price</dt>
+                <dd><strong class="bb-price-amount"></strong> <span class="bb-price-unit" hidden></span></dd>
+              </dl>
+            </div>
+            <div class="bb-actions"></div>
+          </div>
+          <figure class="bb-product-media" hidden><img alt="" decoding="async" /></figure>
+        </div>
+      </article>
+    </template>
+
+    <template class="bb-handoff-template">
+      <div class="bb-handoff" hidden>
+        <label><span>Brief for the Bebetter team</span><textarea rows="4" maxlength="500" data-lenis-prevent></textarea></label>
+        <p class="bb-handoff-hint"></p>
+        <div class="bb-actions"></div>
+        <p class="sr-only bb-handoff-status" role="status"></p>
+      </div>
+    </template>
+  </div>
+</body>
+</html>

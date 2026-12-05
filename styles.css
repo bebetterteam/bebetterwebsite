@@ -251,6 +251,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .need h2 { margin: 0; text-align: center; font-size: clamp(44px, 6.4vw, 96px); }
 .need h2 .serif { font-size: 1.08em; }
 .need-sub { max-width: 520px; margin: 26px auto 0; text-align: center; font-size: 19px; line-height: 1.5; color: var(--grey-30); }
+.need-assistant { display: flex; justify-content: center; margin: 20px 0 0; }
+.need-assistant a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 17px; border-radius: 99px; background: var(--lime); color: var(--black); font-weight: 800; }
+.need-assistant a:hover { background: var(--black); color: var(--lime); }
 .stack { display: grid; gap: clamp(20px, 3vh, 36px); max-width: 1280px; margin: clamp(56px, 9vh, 100px) auto 0; }
 .pane {
   --bg: var(--dark); --fg: var(--paper); --chip-bg: var(--lime); --chip-fg: var(--black); --rule: rgba(242,242,242,.14); --muted: rgba(242,242,242,.66);
